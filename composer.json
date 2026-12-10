@@ -8,7 +8,8 @@
         "lynxcms/core": "self.version"
     },
     "suggest": {
-        "lynxcms/admin": "Adds media uploads and the media screens to the Livewire admin."
+        "lynxcms/admin": "Adds media uploads and the media screens to the Livewire admin.",
+        "lynxcms/insights": "Reports files no page has used for 30 days."
     },
     "autoload": {
         "psr-4": { "LynxCms\\Media\\": "src/" }

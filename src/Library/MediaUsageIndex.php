@@ -23,7 +23,7 @@ final readonly class MediaUsageIndex
     /** Pages read per query. */
     private const int CHUNK = 500;
 
-    public function __construct(private MediaValueScanner $scanner, private MediaPaths $paths, private LibraryAdoption $adoption) {}
+    public function __construct(private MediaValueScanner $scanner, private MediaPaths $paths, private LibraryAdoption $adoption, private UnusedSince $unused) {}
 
     /** @param  list<int>  $pageIds */
     public function sync(array $pageIds): void
@@ -70,6 +70,7 @@ final readonly class MediaUsageIndex
 
         $stored = DB::table(MediaTables::USAGES)->whereIn('page_id', $pageIds)->get();
         $obsolete = [];
+        $released = [];
 
         foreach ($stored as $row) {
             $key = implode('|', [Value::int($row->media_id), Value::int($row->page_id), Value::int($row->field_id), Value::string($row->item_key), $row->language_id === null ? '' : Value::int($row->language_id)]);
@@ -78,6 +79,7 @@ final readonly class MediaUsageIndex
                 unset($expected[$key]);
             } else {
                 $obsolete[] = Value::int($row->id);
+                $released[] = Value::int($row->media_id);
             }
         }
 
@@ -91,6 +93,7 @@ final readonly class MediaUsageIndex
             DB::table(MediaTables::USAGES)->insert($chunk);
         }
 
+        $this->unused->note(array_values(array_unique($released)), array_values($ids));
         $this->adoption->adopt($pageIds);
     }
 

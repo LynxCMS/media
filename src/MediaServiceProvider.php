@@ -16,6 +16,7 @@ use LynxCms\Core\Doctor\DoctorChecks;
 use LynxCms\Core\Events\PageDeleted;
 use LynxCms\Core\Fields\FieldTypeRegistry;
 use LynxCms\Core\Permissions\PermissionRegistry;
+use LynxCms\Insights\InsightSourceRegistry;
 use LynxCms\Media\Actions\BackfillMedia;
 use LynxCms\Media\Actions\DeleteMedia;
 use LynxCms\Media\Actions\DeleteMediaFolder;
@@ -38,6 +39,7 @@ use LynxCms\Media\Http\ServePrivateMedia;
 use LynxCms\Media\Http\ServeRemoteMedia;
 use LynxCms\Media\Http\ServeSignedMedia;
 use LynxCms\Media\Images\SizeQueue;
+use LynxCms\Media\Insights\UnusedMedia;
 use LynxCms\Media\Library\LibraryFallback;
 use LynxCms\Media\Library\LibraryHooks;
 use LynxCms\Media\View\ImageComponent;
@@ -70,6 +72,8 @@ final class MediaServiceProvider extends ServiceProvider
         $this->app->make(FieldTypeRegistry::class)->register(ImagesType::class, FilesType::class);
         $this->app->make(ActionRegistry::class)->register(StoreMedia::class, PruneMedia::class, BackfillMedia::class, SaveMediaFolder::class, DeleteMediaFolder::class, UpdateMedia::class, DeleteMedia::class);
         $this->registerPermissions();
+        // Only resolved when lynxcms/insights is installed: without it the class is never loaded.
+        $this->callAfterResolving(InsightSourceRegistry::class, fn (InsightSourceRegistry $sources) => $sources->add(UnusedMedia::class));
         $this->app->make(EventMuting::class)->upkeep(PageDeleted::class, DeleteMediaFolders::class);
         $this->app->make(DoctorChecks::class)->add(StorageLink::class);
         $this->app->make(DoctorChecks::class)->add(QueuedSizes::class);

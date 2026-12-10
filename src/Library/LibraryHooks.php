@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace LynxCms\Media\Library;
 
 use LynxCms\Core\Actions\Fields\MakeFieldTranslatable;
+use LynxCms\Core\Actions\Pages\DeletePage;
 use LynxCms\Core\Actions\Pages\PurgeOrphanedValues;
 use LynxCms\Core\Actions\Pages\SavePage;
 use LynxCms\Core\Actions\Runner\HookRegistry;
+use LynxCms\Core\Actions\Runner\Input;
 use LynxCms\Core\Pages\Page;
 
 /**
@@ -29,6 +31,9 @@ final readonly class LibraryHooks
                 app(MediaUsageIndex::class)->sync([(int) $page->id]);
             }
         });
+
+        // Deleted pages take their usages with them: note first which files that leaves unused.
+        $this->hooks->before(DeletePage::class, fn (Input $input): Input => app(UnusedSince::class)->beforeDelete($input));
 
         // Both change which values pages hold without naming the pages up front: resync them all.
         foreach ([PurgeOrphanedValues::class, MakeFieldTranslatable::class] as $action) {
