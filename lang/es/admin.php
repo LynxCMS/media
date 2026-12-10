@@ -50,7 +50,7 @@ return [
     'library' => [
         'main' => 'Biblioteca principal',
         'title' => 'Medios',
-        'description' => 'Todas las imágenes y archivos del sitio, con las páginas que usan cada uno.',
+        'description' => 'Todas las imágenes, vídeos y audios del sitio, con las páginas que usan cada uno.',
         'folders' => 'Carpetas',
         'files' => 'Archivos',
         'no_matches' => 'Ningún archivo coincide con estos filtros.',

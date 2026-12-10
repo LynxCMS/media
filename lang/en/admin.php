@@ -50,7 +50,7 @@ return [
     'library' => [
         'main' => 'Main library',
         'title' => 'Media',
-        'description' => 'Every image and file of the site, with the pages that use each one.',
+        'description' => 'Every image, video and audio file of the site, with the pages that use each one.',
         'folders' => 'Folders',
         'files' => 'Files',
         'no_matches' => 'No files match these filters.',

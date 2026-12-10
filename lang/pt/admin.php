@@ -50,7 +50,7 @@ return [
     'library' => [
         'main' => 'Biblioteca principal',
         'title' => 'Multimédia',
-        'description' => 'Todas as imagens e ficheiros do site, com as páginas que usam cada um.',
+        'description' => 'Todas as imagens, vídeos e áudios do site, com as páginas que usam cada um.',
         'folders' => 'Pastas',
         'files' => 'Ficheiros',
         'no_matches' => 'Nenhum ficheiro corresponde a estes filtros.',

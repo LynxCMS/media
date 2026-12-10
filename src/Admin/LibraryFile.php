@@ -62,6 +62,18 @@ final readonly class LibraryFile
         return str_starts_with($this->mime, 'image/');
     }
 
+    /** A video the details dialog plays (ADR-0166). */
+    public function isVideo(): bool
+    {
+        return str_starts_with($this->mime, 'video/');
+    }
+
+    /** An audio file the details dialog plays (ADR-0166). */
+    public function isAudio(): bool
+    {
+        return str_starts_with($this->mime, 'audio/');
+    }
+
     /** The extension in capitals, shown on files without a picture. */
     public function extension(): string
     {
