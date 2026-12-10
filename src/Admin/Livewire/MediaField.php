@@ -149,6 +149,22 @@ final class MediaField extends Component
         }
     }
 
+    /**
+     * Opens a file's details, on its language's tab, when a field address names its item key
+     * (FieldAddress, ADR-0145): the page editor dispatches lynx-open-item. Other keys are ignored.
+     */
+    public function openDetails(string $key): void
+    {
+        foreach ($this->items as $item) {
+            if (($item['key'] ?? null) === $key) {
+                $this->editing = $key;
+                $this->language = Value::string($item['language'] ?? '') ?: $this->language;
+
+                return;
+            }
+        }
+    }
+
     /** The focus point picked on the preview, in percent. */
     public function focus(int $index, int|float $x, int|float $y): void
     {

@@ -1,11 +1,13 @@
 {{--
     zoom: the picture a zoom button opened, shown at full size in the field's one dialog. Its id is
     lower case: HTML lowers the dialog's event listener name, and Livewire ids have capitals.
+    keys: the files' item keys, so a field address naming one (lynx-open-item) opens its details.
 --}}
 @php
     $zoomDialog = 'media-zoom-'.strtolower($this->getId());
 @endphp
-<div class="grid gap-3" x-data="{ zoom: { url: '', name: '' } }">
+<div class="grid gap-3" x-data="{ zoom: { url: '', name: '' }, keys: @js(array_column($items, 'key')) }"
+     x-on:lynx-open-item.window="if (keys.includes($event.detail)) $wire.openDetails($event.detail)">
     @if ($isPerLanguage && count($languages) > 1)
         {{-- A file per language (ADR-0150): a tab per language, with its own files and those every language shares. --}}
         @php

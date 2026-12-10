@@ -3,13 +3,13 @@
     @foreach ($shown as $index => $item)
         @if ($editing === $item['key'])
             {{-- The details take the card's place, across the row, until closed. --}}
-            <li wire:key="file-{{ $item['key'] }}" wire:sort:item="{{ $item['key'] }}" class="col-span-full">
+            <li wire:key="file-{{ $item['key'] }}" wire:sort:item="{{ $item['key'] }}" data-item-key="{{ $item['key'] }}" class="col-span-full">
                 @include('lynx-media::livewire.partials.media-details')
             </li>
             @continue
         @endif
         @php($url = app(\LynxCms\Media\MediaPaths::class)->url((string) $item['file']))
-        <li wire:key="file-{{ $item['key'] }}" wire:sort:item="{{ $item['key'] }}" @class(['bg-card overflow-hidden rounded-md border', 'opacity-50' => ! ($item['enabled'] ?? true)])>
+        <li wire:key="file-{{ $item['key'] }}" wire:sort:item="{{ $item['key'] }}" data-item-key="{{ $item['key'] }}" @class(['bg-card overflow-hidden rounded-md border', 'opacity-50' => ! ($item['enabled'] ?? true)])>
             @if ($isImages)
                 <div @class(['relative aspect-[4/3] bg-muted', 'cursor-grab active:cursor-grabbing' => ! $disabled]) @unless ($disabled) wire:sort:handle title="{{ __('lynx-media::admin.drag') }}" @endunless>
                     <img src="{{ $url }}" alt="" class="size-full object-cover" style="object-position: {{ ($item['focus'] ?? $library[$item['file']]['focus'] ?? [])['x'] ?? 50 }}% {{ ($item['focus'] ?? $library[$item['file']]['focus'] ?? [])['y'] ?? 50 }}%" loading="lazy">
