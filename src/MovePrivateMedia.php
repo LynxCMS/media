@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace LynxCms\Media;
 
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use LynxCms\Core\Actions\Fields\UpdateField;
 use LynxCms\Core\Actions\Runner\ActionContext;
 use LynxCms\Core\Actions\Runner\HookRegistry;
@@ -14,6 +15,7 @@ use LynxCms\Core\Models\Field;
 use LynxCms\Core\Support\Tables;
 use LynxCms\Core\Support\Value;
 use LynxCms\Media\Fields\MediaFieldType;
+use LynxCms\Media\Library\LibraryFilesInField;
 use LynxCms\Media\Library\MediaUsageIndex;
 
 /**
@@ -21,7 +23,8 @@ use LynxCms\Media\Library\MediaUsageIndex;
  * every file its values name, in the field itself, inside repeater and matrix items, and in
  * revisions. Files are copied within fields.update, so a rollback leaves the old disk as it was,
  * and the originals and their image sizes are deleted only once the change commits. Sizes are
- * made again on the new disk when next asked for. The library's rows follow (ADR-0165).
+ * made again on the new disk when next asked for. The library's rows follow (ADR-0165). A field
+ * holding library files, which are shared, stays public until they are removed.
  *
  * @internal
  */
@@ -34,11 +37,12 @@ final class MovePrivateMedia
 
     public function listen(): void
     {
-        $this->hooks->before(UpdateField::class, function (Input $input): void {
+        $this->hooks->before(UpdateField::class, function (Input $input, ActionContext $context): void {
             $field = lynx()->fields->find((string) $input->string('field'));
 
             if ($field?->fieldType() instanceof MediaFieldType) {
                 $this->wasPrivate[$field->name] = MediaFieldType::isPrivate($field->config());
+                $this->refuseLibraryFiles($field, $input, $context);
             }
         });
 
@@ -54,6 +58,27 @@ final class MovePrivateMedia
                 }
             }
         });
+    }
+
+    /**
+     * Library files are shared and stay on the public disk (ADR-0162): a field holding one can't
+     * become private, or its pages would name files missing from the private disk, and the
+     * library, which skips private fields, would count them as unused.
+     */
+    private function refuseLibraryFiles(Field $field, Input $input, ActionContext $context): void
+    {
+        $settings = Value::map($input->all()['settings'] ?? []);
+
+        if (MediaFieldType::isPrivate($field->config()) || ! MediaFieldType::isPrivate($settings)) {
+            return;
+        }
+
+        $library = app(LibraryFilesInField::class);
+        $count = $library->count($field->id);
+
+        if ($count > 0) {
+            throw ValidationException::withMessages(['settings.private' => trans_choice('lynx-media::validation.private_library', $count, ['files' => $library->describe($field->id, $context->actor)])]);
+        }
     }
 
     private function move(Field $field, bool $wasPrivate, ActionContext $context): void
