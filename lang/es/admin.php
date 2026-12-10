@@ -42,4 +42,7 @@ return [
     'language_images' => '{1} Imagen en :language|[0,*] Imágenes en :language',
     'shared_files' => 'Compartidos por todos los idiomas',
     'uses_shared' => 'Aún no hay archivo para este idioma. Los visitantes ven los compartidos.',
+    'library' => [
+        'main' => 'Biblioteca principal',
+    ],
 ];

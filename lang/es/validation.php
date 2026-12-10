@@ -27,4 +27,14 @@ return [
     'tag' => 'La etiqueta [:tag] no es una de estas: :tags.',
     'language' => 'Este sitio no tiene el idioma [:language].',
     'reserved_field' => 'El campo [:field] tiene el nombre de un valor que todos los archivos guardan. Elija otro campo.',
+    'library' => [
+        'folder' => 'La carpeta de la biblioteca no existe.',
+        'file' => 'La biblioteca no tiene ese archivo.',
+        'page_file' => 'Este archivo pertenece a una página. Cambia sus detalles en esa página. Aquí solo puedes moverlo a otra carpeta.',
+        'used' => 'El archivo se usa en estas páginas: :pages. Eliminarlo las deja sin él. Confirma con confirm_used.',
+        'used_hidden' => 'El archivo se usa en páginas que no puedes ver.',
+        'folder_name' => 'Ya existe aquí una carpeta llamada [:name].',
+        'folder_cycle' => 'Una carpeta no puede ir dentro de sí misma ni de una de sus carpetas.',
+        'folder_not_empty' => 'Mueve o elimina primero los archivos y las carpetas de esta carpeta.',
+    ],
 ];

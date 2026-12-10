@@ -100,6 +100,22 @@ final class MediaPaths
         return URL::temporarySignedRoute('lynx.media.signed', $expires, array_filter(['page' => $page, 'file' => $name, 'private' => $private ? 1 : null]));
     }
 
+    /**
+     * The image sizes made from a file ("42/photo.800x600.jpg" for "42/photo.jpg"), as disk paths.
+     *
+     * @return list<string>
+     */
+    public function variations(Filesystem $disk, string $file): array
+    {
+        $stem = pathinfo($file, PATHINFO_FILENAME).'.';
+        $original = basename($file);
+
+        return array_values(array_filter(
+            $disk->files($this->path(dirname($file))),
+            fn (string $path): bool => str_starts_with(basename($path), $stem) && basename($path) !== $original,
+        ));
+    }
+
     public function root(): string
     {
         return trim(Value::string(config('lynx-media.root'), 'lynx'), '/');

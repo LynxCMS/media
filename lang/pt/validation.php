@@ -27,4 +27,14 @@ return [
     'tag' => 'A etiqueta [:tag] não é uma destas: :tags.',
     'language' => 'Este site não tem a língua [:language].',
     'reserved_field' => 'O campo [:field] tem o nome de um valor que todos os ficheiros guardam. Escolha outro campo.',
+    'library' => [
+        'folder' => 'A pasta da biblioteca não existe.',
+        'file' => 'A biblioteca não tem esse ficheiro.',
+        'page_file' => 'Este ficheiro pertence a uma página. Altere os detalhes nessa página. Aqui só o pode mudar de pasta.',
+        'used' => 'O ficheiro é usado nestas páginas: :pages. Eliminá-lo deixa-as sem ele. Confirme com confirm_used.',
+        'used_hidden' => 'O ficheiro é usado em páginas que não pode ver.',
+        'folder_name' => 'Já existe aqui uma pasta com o nome [:name].',
+        'folder_cycle' => 'Uma pasta não pode ficar dentro de si própria nem de uma das suas pastas.',
+        'folder_not_empty' => 'Mova ou elimine primeiro os ficheiros e as pastas desta pasta.',
+    ],
 ];

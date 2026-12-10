@@ -64,4 +64,12 @@ return [
     | daily by the scheduler) once older than this many hours.
     */
     'prune_after_hours' => 24,
+
+    /*
+    | Files uploaded to the media library itself (ADR-0161) follow an images field's defaults when
+    | their extension is an image's, else a files field's. max_kb is the largest file accepted.
+    */
+    'library' => [
+        'max_kb' => (int) env('LYNX_MEDIA_LIBRARY_MAX_KB', 10240),
+    ],
 ];

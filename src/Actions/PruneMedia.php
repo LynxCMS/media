@@ -14,10 +14,12 @@ use LynxCms\Core\Fields\Items\ItemFieldType;
 use LynxCms\Core\Support\Tables;
 use LynxCms\Core\Support\Value;
 use LynxCms\Media\MediaPaths;
+use LynxCms\Media\MediaTables;
 
 /**
  * Deletes media files nothing refers to any more (ADR-0046): not a value of any media field (live
- * pages, drafts, trashed pages) nor of a revision. Variations of a kept file are kept. Only files
+ * pages, drafts, trashed pages) nor of a revision, and without a row in the library, which only
+ * media.delete removes (ADR-0161). Variations of a kept file are kept. Only files
  * older than lynx-media.prune_after_hours go, so a file uploaded but not saved yet stays.
  *
  * @api
@@ -108,6 +110,10 @@ final class PruneMedia extends Action
 
         foreach (DB::table(Tables::REVISIONS)->pluck('values') as $values) {
             $used += $this->filesIn(Value::string($values));
+        }
+
+        foreach (DB::table(MediaTables::MEDIA)->where('disk', $this->paths->diskName(false))->pluck('path') as $path) {
+            $used[$this->stem(Value::string($path))] = true;
         }
 
         return $used;
