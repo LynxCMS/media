@@ -56,6 +56,12 @@ final class FileTypes
             || array_any($types, fn (string $type): bool => preg_match(self::RUNS_IN_BROWSER, $type) === 1);
     }
 
+    /** Whether a browser runs content of this MIME type as a document or a script, such as HTML or SVG. */
+    public static function runsInBrowser(string $mime): bool
+    {
+        return preg_match(self::RUNS_IN_BROWSER, strtolower($mime)) === 1 || str_contains(strtolower($mime), 'svg');
+    }
+
     /** A validation rule for the extensions setting. */
     public static function rule(): Closure
     {

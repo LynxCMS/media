@@ -10,6 +10,7 @@ use Illuminate\Validation\ValidationException;
 use LynxCms\Core\Actions\Runner\Input;
 use LynxCms\Core\Support\Value;
 use LynxCms\Media\Downloads\RemoteFile;
+use LynxCms\Media\Fields\FileTypes;
 use LynxCms\Media\Fields\ImagesType;
 use LynxCms\Media\Fields\MediaFieldType;
 use LynxCms\Media\Images\ImageLimits;
@@ -70,11 +71,26 @@ final readonly class UploadReader
             $extension = $this->imageExtension($contents, $extension, $type->extensions($settings));
         }
 
-        $entry = $type instanceof ImagesType ? $this->image($contents, $settings) : ['contents' => $contents, 'mime' => (string) new finfo(FILEINFO_MIME_TYPE)->buffer($contents)];
+        $entry = $type instanceof ImagesType ? $this->image($contents, $settings) : ['contents' => $contents, 'mime' => $this->safeMime($contents)];
         $stored = Value::string($entry['contents']);
         $values = ['bytes' => strlen($stored), 'mime' => $entry['mime']] + array_diff_key($entry, ['contents' => true, 'mime' => true]);
 
         return new Upload($stored, $name, $extension === 'jpeg' ? 'jpg' : $extension, $values);
+    }
+
+    /**
+     * The content's MIME type. Content a browser runs is refused whatever the file is called, as
+     * its extension is (FileTypes): a page's files are served from the site's own address.
+     */
+    private function safeMime(string $contents): string
+    {
+        $mime = (string) new finfo(FILEINFO_MIME_TYPE)->buffer($contents);
+
+        if (FileTypes::runsInBrowser($mime)) {
+            throw ValidationException::withMessages(['file' => Value::string(__('lynx-media::validation.content'))]);
+        }
+
+        return $mime;
     }
 
     /**

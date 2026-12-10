@@ -6,6 +6,7 @@ return [
     'page' => 'The page does not exist.',
     'type' => 'Files of type [:type] are not allowed here. Allowed: :types.',
     'not_media' => 'This is not an image, a video or an audio file.',
+    'content' => "The file's content is a type that is not allowed, such as a web page.",
     'too_large' => 'The file is larger than this field allows.',
     'field' => 'Template [:template] has no images or files field [:field].',
     'source' => 'Give a url, or base64 content with a filename.',
