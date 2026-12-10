@@ -16,6 +16,7 @@ return [
     'focus' => 'Focus point',
     'focus_help' => 'Click what crops must keep in view.',
     'focus_library' => "Uses the library's focus point. Click the image to set this page's own.",
+    'text_library' => "While empty, the page uses the library's text shown here.",
     'focus_use_library' => "Use the library's focus point",
     'alt' => 'Alt text',
     'alt_language' => 'Alt text (:language)',

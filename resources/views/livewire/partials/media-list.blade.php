@@ -12,7 +12,7 @@
         <li wire:key="file-{{ $item['key'] }}" wire:sort:item="{{ $item['key'] }}" @class(['bg-card overflow-hidden rounded-md border', 'opacity-50' => ! ($item['enabled'] ?? true)])>
             @if ($isImages)
                 <div @class(['relative aspect-[4/3] bg-muted', 'cursor-grab active:cursor-grabbing' => ! $disabled]) @unless ($disabled) wire:sort:handle title="{{ __('lynx-media::admin.drag') }}" @endunless>
-                    <img src="{{ $url }}" alt="" class="size-full object-cover" style="object-position: {{ ($item['focus'] ?? $libraryFocus[$item['file']] ?? [])['x'] ?? 50 }}% {{ ($item['focus'] ?? $libraryFocus[$item['file']] ?? [])['y'] ?? 50 }}%" loading="lazy">
+                    <img src="{{ $url }}" alt="" class="size-full object-cover" style="object-position: {{ ($item['focus'] ?? $library[$item['file']]['focus'] ?? [])['x'] ?? 50 }}% {{ ($item['focus'] ?? $library[$item['file']]['focus'] ?? [])['y'] ?? 50 }}%" loading="lazy">
                     @php($name = basename((string) $item['file']))
                     <button type="button" wire:sort:ignore data-media-zoom
                             class="bg-background/85 text-foreground hover:bg-background focus-visible:ring-ring absolute top-1.5 right-1.5 grid size-7 place-items-center rounded-md shadow-sm focus-visible:ring-2 focus-visible:outline-none"

@@ -16,6 +16,7 @@ return [
     'focus' => 'Ponto de foco',
     'focus_help' => 'Clique no que os recortes devem manter visível.',
     'focus_library' => 'Usa o ponto de foco da biblioteca. Clique na imagem para definir o desta página.',
+    'text_library' => 'Enquanto estiver vazio, a página usa o texto da biblioteca aqui mostrado.',
     'focus_use_library' => 'Usar o ponto de foco da biblioteca',
     'alt' => 'Texto alternativo',
     'alt_language' => 'Texto alternativo (:language)',

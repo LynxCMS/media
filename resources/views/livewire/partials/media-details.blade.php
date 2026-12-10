@@ -7,7 +7,7 @@
     @if ($isImages)
         @php
             // A library file's focus point applies until the editor sets the page's own (ADR-0162).
-            $inheritedFocus = $libraryFocus[$item['file']] ?? null;
+            $inheritedFocus = $library[$item['file']]['focus'] ?? null;
             $isOwnFocus = ($item['focus'] ?? null) !== null || $inheritedFocus === null;
             $shownFocus = $item['focus'] ?? $inheritedFocus ?? ['x' => 50, 'y' => 50];
         @endphp
@@ -29,7 +29,7 @@
     @if ($isImages || $isPerLanguage)
         <div class="grid content-start gap-3">
             @if ($isImages)
-                @include('lynx-media::livewire.partials.media-texts', ['name' => 'alt', 'rows' => 1, 'label' => __('lynx-media::admin.alt'), 'labelKey' => 'lynx-media::admin.alt_language', 'help' => __('lynx-media::admin.alt_help')])
+                @include('lynx-media::livewire.partials.media-texts', ['name' => 'alt', 'placeholders' => $library[$item['file']]['alt'] ?? [], 'rows' => 1, 'label' => __('lynx-media::admin.alt'), 'labelKey' => 'lynx-media::admin.alt_language', 'help' => __('lynx-media::admin.alt_help')])
                 <label class="flex items-start gap-2 text-sm">
                     <x-lynx-admin::ui.switch wire:model="items.{{ $index }}.decorative" />
                     <span class="grid gap-0.5"><span class="font-medium">{{ __('lynx-media::admin.decorative') }}</span><span class="text-muted-foreground text-xs">{{ __('lynx-media::admin.decorative_help') }}</span></span>
@@ -51,7 +51,7 @@
     {{-- Full width: the description, the fields the media field lists for each file (ADR-0160) as a repeater item shows its own, and the tags after them. --}}
     <div class="grid grid-cols-12 gap-3 sm:col-span-2">
         <div class="col-span-12">
-            @include('lynx-media::livewire.partials.media-texts', ['name' => 'description', 'rows' => 2, 'label' => __('lynx-media::admin.description'), 'labelKey' => 'lynx-media::admin.description_language'])
+            @include('lynx-media::livewire.partials.media-texts', ['name' => 'description', 'placeholders' => $library[$item['file']]['description'] ?? [], 'rows' => 2, 'label' => __('lynx-media::admin.description'), 'labelKey' => 'lynx-media::admin.description_language'])
         </div>
         @foreach ($subfields as $subfield)
             <x-lynx-admin::editor.subfield :field="$this->field" :index="$index" :subfield="$subfield"

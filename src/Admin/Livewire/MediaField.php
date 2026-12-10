@@ -196,34 +196,52 @@ final class MediaField extends Component
             'subfields' => $type instanceof MediaFieldType ? $type->subfields($settings, null) : [],
             // Choose from library (ADR-0162): public fields only, as library files are public.
             'canChoose' => $canUpload && ! MediaFieldType::isPrivate($settings),
-            'libraryFocus' => MediaFieldType::isPrivate($settings) ? [] : $this->libraryFocus(),
+            'library' => MediaFieldType::isPrivate($settings) ? [] : $this->libraryDetails(),
             'pickerRemaining' => $this->picking === null ? 0 : ($this->room($max, $this->picking === 'shared' || $this->language === '' ? null : $this->language) ?? 0),
             'field' => $definition,
         ]);
     }
 
     /**
-     * The focus point of each library file the field holds, which applies until an editor sets the
-     * page's own (ADR-0162).
+     * What each library file the field holds reads from its row while the page leaves it empty
+     * (ADR-0162): its focus point, and its alt text and description per language, as placeholders.
      *
-     * @return array<string, array<string, mixed>> file => focus
+     * @return array<string, array{focus: array<string, mixed>, alt: array<string, string>, description: array<string, string>}> file => details
      */
-    private function libraryFocus(): array
+    private function libraryDetails(): array
     {
         $files = array_map(fn (array $item): string => Value::string($item['file'] ?? ''), $this->items);
         $library = app(LibraryFallback::class);
         $library->load($files);
-        $focus = [];
+        $details = [];
 
         foreach ($files as $file) {
-            $details = $library->details($file);
+            $row = $library->details($file);
 
-            if ($details !== []) {
-                $focus[$file] = Value::map($details['focus'] ?? ['x' => 50, 'y' => 50, 'zoom' => 0]);
+            if ($row !== []) {
+                $details[$file] = [
+                    'focus' => Value::map($row['focus'] ?? ['x' => 50, 'y' => 50, 'zoom' => 0]),
+                    'alt' => $this->placeholders(Value::map($row['alt'] ?? [])),
+                    'description' => $this->placeholders(Value::map($row['description'] ?? [])),
+                ];
             }
         }
 
-        return $focus;
+        return $details;
+    }
+
+    /**
+     * A row's text for each editor language: its own, or the default language's.
+     *
+     * @param  array<string, mixed>  $texts  language code => text
+     * @return array<string, string>
+     */
+    private function placeholders(array $texts): array
+    {
+        $languages = array_column(LocalizedForm::languages(), 'code');
+        $default = Value::string($texts[$languages[0] ?? ''] ?? '');
+
+        return array_combine($languages, array_map(fn (string $code): string => Value::string($texts[$code] ?? '') ?: $default, $languages));
     }
 
     /**
