@@ -20,7 +20,8 @@ use LynxCms\Media\Uploads\UploadReader;
 /**
  * media.store without a page (ADR-0161): a file for the media library, stored at
  * {root}/library/{row id}/{name} on the public disk, with its row. An image follows an images
- * field's defaults, anything else a files field's; lynx-media.library.max_kb caps both.
+ * field's defaults, anything else a files field's; lynx-media.library.max_kb caps both. An
+ * image's thumbnail is made once the row is saved (LibraryThumbs).
  *
  * @internal
  */
@@ -61,6 +62,8 @@ final readonly class LibraryUpload
             $path = $this->paths->path($file);
             $this->paths->disk(false)->put($path, $upload->contents);
             DB::afterRollBack(fn () => $this->paths->disk(false)->delete($path));
+            // Made once the row is saved, so the library screen has it at hand.
+            DB::afterCommit(fn () => app(LibraryThumbs::class)->make($id));
         }
 
         $values = ['id' => $id, 'file' => $file] + $upload->values;

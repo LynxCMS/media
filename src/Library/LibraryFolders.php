@@ -73,6 +73,73 @@ final readonly class LibraryFolders
     }
 
     /**
+     * The folders from the top down to this one, for breadcrumbs.
+     *
+     * @return list<array{id: int, name: string}>
+     */
+    public function trail(int $folder): array
+    {
+        $chain = $this->chain($folder);
+        $names = DB::table(MediaTables::FOLDERS)->whereIn('id', $chain)->pluck('name', 'id')->all();
+        $trail = [];
+
+        foreach (array_reverse($chain) as $id) {
+            if (isset($names[$id])) {
+                $trail[] = ['id' => $id, 'name' => Value::string($names[$id])];
+            }
+        }
+
+        return $trail;
+    }
+
+    /**
+     * A folder's own folders, by name; null for the Main library's.
+     *
+     * @return list<array{id: int, name: string}>
+     */
+    public function children(?int $parent): array
+    {
+        return array_values(array_map(
+            fn (object $row): array => ['id' => Value::int($row->id), 'name' => Value::string($row->name)],
+            DB::table(MediaTables::FOLDERS)->where('parent_id', $parent)->orderBy('name')->get(['id', 'name'])->all(),
+        ));
+    }
+
+    /**
+     * Every folder, each after its parent and by name among its siblings, with its depth.
+     *
+     * @return list<array{id: int, name: string, depth: int}>
+     */
+    public function tree(): array
+    {
+        $byParent = [];
+
+        foreach (DB::table(MediaTables::FOLDERS)->orderBy('name')->get(['id', 'name', 'parent_id']) as $row) {
+            $byParent[$row->parent_id === null ? 0 : Value::int($row->parent_id)][] = ['id' => Value::int($row->id), 'name' => Value::string($row->name)];
+        }
+
+        return $this->branch($byParent, 0, 0);
+    }
+
+    /**
+     * @param  array<int, list<array{id: int, name: string}>>  $byParent
+     * @return list<array{id: int, name: string, depth: int}>
+     */
+    private function branch(array $byParent, int $parent, int $depth): array
+    {
+        $rows = [];
+
+        foreach ($byParent[$parent] ?? [] as $folder) {
+            if ($depth < self::MAX_DEPTH) {
+                $rows[] = $folder + ['depth' => $depth];
+                array_push($rows, ...$this->branch($byParent, $folder['id'], $depth + 1));
+            }
+        }
+
+        return $rows;
+    }
+
+    /**
      * The folder and the folders above it.
      *
      * @return list<int>

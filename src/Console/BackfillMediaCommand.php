@@ -7,10 +7,12 @@ namespace LynxCms\Media\Console;
 use Illuminate\Console\Command;
 use LynxCms\Core\Support\Value;
 use LynxCms\Media\Actions\BackfillMedia;
+use LynxCms\Media\Library\LibraryThumbs;
 use Override;
 
 /**
- * Adds the library's rows for files stored before it existed (media.backfill).
+ * Adds the library's rows for files stored before it existed (media.backfill), then queues the
+ * library screen's thumbnails for every image (LibraryThumbs).
  *
  * @internal
  */
@@ -29,6 +31,11 @@ final class BackfillMediaCommand extends Command
         $pages = Value::int($result['pages'] ?? 0);
 
         $this->components->info(($this->option('dry-run') ? 'Would add' : 'Added')." {$rows} file(s) to the media library from {$pages} page(s).");
+
+        if (! $this->option('dry-run')) {
+            $thumbs = app(LibraryThumbs::class)->queueAll();
+            $this->components->info("Queued {$thumbs} thumbnail(s) for the library screen.");
+        }
 
         return self::SUCCESS;
     }
