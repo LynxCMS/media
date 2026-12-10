@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace LynxCms\Media\Fields;
 
-use LynxCms\Core\Fields\Items\ItemNormalizer;
+use LynxCms\Core\Fields\Items\Subfield;
 use LynxCms\Media\Values\Pagefile;
 
 /**
@@ -29,17 +29,18 @@ final class FilesType extends MediaFieldType
         return 'pdf doc docx xls xlsx ppt pptx txt csv zip';
     }
 
-    protected function details(array $values, string $key, ItemNormalizer $normalizer): array
+    protected function details(array $values, string $key, array &$errors): array
     {
         return [];
     }
 
     /**
      * @param  array<string, mixed>  $values
+     * @param  array<string, Subfield>  $subfields
      */
-    protected function file(string $key, array $values): Pagefile
+    protected function file(string $key, array $values, array $subfields): Pagefile
     {
-        return new Pagefile($key, $values);
+        return new Pagefile($key, $values, $subfields);
     }
 
     protected function fileClass(): string

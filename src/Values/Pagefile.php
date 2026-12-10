@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace LynxCms\Media\Values;
 
 use DateTimeInterface;
+use LynxCms\Core\Fields\Items\Subfield;
+use LynxCms\Core\Pages\Items\Item;
 use LynxCms\Core\Support\LocalizedText;
 use LynxCms\Core\Support\Value;
 use LynxCms\Media\MediaPaths;
@@ -12,7 +14,8 @@ use Stringable;
 
 /**
  * A file of a page as templates read it (ADR-0046): its URL, name, size, description in the current
- * language (with fallback) and tags.
+ * language (with fallback) and tags, and the fields its media field lists for each file (ADR-0160),
+ * read like a repeater item's: $file->copyright.
  *
  * @api
  */
@@ -20,8 +23,9 @@ class Pagefile implements Stringable
 {
     /**
      * @param  array<string, mixed>  $values  the stored item values: file, bytes, mime, tags, description...
+     * @param  array<string, Subfield>  $subfields  name => the fields each file of its media field has
      */
-    public function __construct(protected readonly string $key, protected readonly array $values) {}
+    public function __construct(protected readonly string $key, protected readonly array $values, protected readonly array $subfields = []) {}
 
     public function key(): string
     {
@@ -96,6 +100,25 @@ class Pagefile implements Stringable
     public function hasTag(string $tag): bool
     {
         return in_array($tag, $this->tags(), true);
+    }
+
+    /**
+     * A field's value for this file (ADR-0160), in the current language with fallback, presented
+     * as the field presents it (a page for a page field); null for a field the media field doesn't list.
+     */
+    public function get(string $name): mixed
+    {
+        return isset($this->subfields[$name]) ? new Item(['key' => $this->key, 'type' => null, 'enabled' => true, 'depth' => 0, 'values' => $this->values], $this->subfields)->get($name) : null;
+    }
+
+    public function __get(string $name): mixed
+    {
+        return $this->get($name);
+    }
+
+    public function __isset(string $name): bool
+    {
+        return isset($this->subfields[$name]);
     }
 
     /**

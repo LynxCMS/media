@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace LynxCms\Media\Values;
 
+use LynxCms\Core\Support\LocalizedText;
 use LynxCms\Core\Support\Value;
 use LynxCms\Media\Images\SizeQueue;
 use LynxCms\Media\Images\Variations;
@@ -148,6 +149,27 @@ final class Pageimage extends Pagefile
      */
     public function with(array $changes): self
     {
-        return new self($this->key, $changes + $this->values);
+        return new self($this->key, $changes + $this->values, $this->subfields);
+    }
+
+    /**
+     * The alt text in the current language, with fallback (ADR-0160); the description for images
+     * saved before alt text existed; an empty string for a decorative image, so screen readers skip it.
+     */
+    public function alt(): string
+    {
+        if ($this->isDecorative()) {
+            return '';
+        }
+
+        $alt = LocalizedText::from($this->values['alt'] ?? [])->in();
+
+        return $alt !== '' ? $alt : $this->description();
+    }
+
+    /** Whether an editor marked the image as decoration, with nothing for screen readers to read. */
+    public function isDecorative(): bool
+    {
+        return (bool) ($this->values['decorative'] ?? false);
     }
 }

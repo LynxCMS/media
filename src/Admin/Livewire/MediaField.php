@@ -23,7 +23,8 @@ use LynxCms\Media\Images\ImageLimits;
 
 /**
  * An images or files field in the page editor (ADR-0046): drop or pick files, which media.store
- * writes right away; sort, switch off, remove, describe per language, tag and set the focus point.
+ * writes right away; sort, switch off, remove, describe per language, tag and set the focus point,
+ * and fill in the fields the media field lists for each file (ADR-0160).
  * With a file per language (ADR-0150), a tab per language holds the language's own files and the
  * files every language shares, each group with its own upload zone. The page's value changes when the editor
  * saves; files never saved are pruned later.
@@ -103,7 +104,7 @@ final class MediaField extends Component
                     'filename' => $upload->getClientOriginalName(),
                     'language' => $language,
                 ])->value;
-                $this->items[] = Value::map(Value::list(app(MediaConverter::class)->toForm([['key' => (string) Str::ulid(), 'values' => $values]]))[0] ?? []);
+                $this->items[] = Value::map(Value::list(app(MediaConverter::class)->toForm([['key' => (string) Str::ulid(), 'values' => $values]], lynx()->fields->get($this->field)))[0] ?? []);
             } catch (ValidationException $exception) {
                 $this->addError($errorKey, $upload->getClientOriginalName().': '.Value::string(collect($exception->errors())->flatten()->first()));
             }
@@ -181,6 +182,7 @@ final class MediaField extends Component
             'multiple' => $max !== 1,
             'languages' => LocalizedForm::languages(),
             'allowedTags' => Value::strings($settings['tags'] ?? []),
+            'subfields' => $type instanceof MediaFieldType ? $type->subfields($settings, null) : [],
             'field' => $definition,
         ]);
     }

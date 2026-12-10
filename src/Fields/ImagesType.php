@@ -6,14 +6,13 @@ namespace LynxCms\Media\Fields;
 
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use LynxCms\Contracts\Fields\Comparison;
-use LynxCms\Core\Fields\Items\ItemNormalizer;
 use LynxCms\Core\Fields\Items\ItemProperty;
 use LynxCms\Core\Support\Value;
 use LynxCms\Media\Values\Pageimage;
 
 /**
- * Images of a page (ADR-0046): dimensions, a focus point that crops keep in view, a description per
- * language and tags. Templates resize them lazily: $image->size(800, 600), ->resize(400), ->webp().
+ * Images of a page (ADR-0046): dimensions, a focus point that crops keep in view, alt text and a
+ * description per language, a decorative switch (ADR-0160) and tags. Templates resize them lazily: $image->size(800, 600), ->resize(400), ->webp().
  *
  * @internal
  */
@@ -54,20 +53,24 @@ final class ImagesType extends MediaFieldType
         return 'jpg jpeg png webp gif avif';
     }
 
-    /** Files' properties, and each image's size: "hero.width>=1200". */
+    /** Files' properties, each image's size ("hero.width>=1200") and its alt text (ADR-0160). */
     public function itemProperties(): array
     {
         return parent::itemProperties() + [
             'width' => new ItemProperty(Comparison::Integer),
             'height' => new ItemProperty(Comparison::Integer),
+            'alt' => new ItemProperty(Comparison::Text, isTranslatable: true),
         ];
     }
 
-    protected function details(array $values, string $key, ItemNormalizer $normalizer): array
+    protected function details(array $values, string $key, array &$errors): array
     {
         $focus = Value::map($values['focus'] ?? []);
 
         return [
+            'alt' => MediaItemChecks::descriptions($values['alt'] ?? null, "{$key}.alt", $errors),
+            // Only stored when on: an image is described unless an editor says it is decoration.
+            'decorative' => (bool) ($values['decorative'] ?? false) ?: null,
             'width' => Value::int($values['width'] ?? 0),
             'height' => Value::int($values['height'] ?? 0),
             'focus' => [
@@ -78,9 +81,9 @@ final class ImagesType extends MediaFieldType
         ];
     }
 
-    protected function file(string $key, array $values): Pageimage
+    protected function file(string $key, array $values, array $subfields): Pageimage
     {
-        return new Pageimage($key, $values);
+        return new Pageimage($key, $values, $subfields);
     }
 
     private function percent(mixed $value): int

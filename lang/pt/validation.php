@@ -26,4 +26,5 @@ return [
     'not_image' => 'Este ficheiro não é uma imagem.',
     'tag' => 'A etiqueta [:tag] não é uma destas: :tags.',
     'language' => 'Este site não tem a língua [:language].',
+    'reserved_field' => 'O campo [:field] tem o nome de um valor que todos os ficheiros guardam. Escolha outro campo.',
 ];

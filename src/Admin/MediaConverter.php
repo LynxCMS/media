@@ -4,28 +4,33 @@ declare(strict_types=1);
 
 namespace LynxCms\Media\Admin;
 
+use LynxCms\Admin\Editor\Converters\ItemsConverter;
 use LynxCms\Admin\Editor\FormConverter;
 use LynxCms\Admin\Editor\PreparesDisplay;
 use LynxCms\Core\Models\Field;
 use LynxCms\Core\Support\Value;
 
 /**
- * Media field values in the editor (ADR-0046): one form item per file, its description per
- * language and its tags as text; back to items for pages.save.
+ * Media field values in the editor (ADR-0046): one form item per file, its alt text and
+ * description per language, its tags as text, and the fields its media field lists (ADR-0160)
+ * converted by ItemsConverter as a repeater's are; back to items for pages.save.
  *
  * @internal
  */
-final class MediaConverter implements FormConverter, PreparesDisplay
+final readonly class MediaConverter implements FormConverter, PreparesDisplay
 {
+    public function __construct(private ItemsConverter $fields) {}
+
     public function toForm(mixed $value, ?Field $field = null): mixed
     {
         $codes = Value::strings(lynx()->languages->all()->pluck('code')->all());
+        $perLanguage = fn (mixed $texts): array => array_map(fn (string $code): string => Value::string(Value::map($texts)[$code] ?? ''), array_combine($codes, $codes));
+        $fields = $this->fields->toForm($value, $field);
         $items = [];
 
-        foreach (Value::list($value) as $item) {
+        foreach (Value::list($value) as $index => $item) {
             $item = Value::array($item);
             $values = Value::map($item['values'] ?? []);
-            $description = Value::map($values['description'] ?? []);
             $items[] = [
                 'key' => Value::string($item['key'] ?? ''),
                 'enabled' => (bool) ($item['enabled'] ?? true),
@@ -37,7 +42,10 @@ final class MediaConverter implements FormConverter, PreparesDisplay
                 'focus' => Value::map($values['focus'] ?? ['x' => 50, 'y' => 50, 'zoom' => 0]),
                 'tags' => implode(', ', Value::strings($values['tags'] ?? [])),
                 'language' => Value::string($values['language'] ?? ''),
-                'description' => array_map(fn (string $code): string => Value::string($description[$code] ?? ''), array_combine($codes, $codes)),
+                'alt' => $perLanguage($values['alt'] ?? []),
+                'decorative' => (bool) ($values['decorative'] ?? false),
+                'description' => $perLanguage($values['description'] ?? []),
+                'fields' => Value::map(Value::map(Value::list($fields)[$index] ?? [])['values'] ?? []),
             ];
         }
 
@@ -47,6 +55,9 @@ final class MediaConverter implements FormConverter, PreparesDisplay
     public function fromForm(mixed $value, ?Field $field = null): mixed
     {
         $items = [];
+        // Every language, null when cleared: pages.save merges items into the stored ones, so a
+        // language left out would keep its old text. Empty ones are not stored.
+        $texts = fn (mixed $map): ?array => Value::map($map) === [] ? null : array_map(fn (mixed $text): ?string => trim(Value::string($text)) === '' ? null : Value::string($text), Value::map($map));
 
         foreach (Value::list($value) as $item) {
             $item = Value::array($item);
@@ -57,14 +68,32 @@ final class MediaConverter implements FormConverter, PreparesDisplay
                 'bytes' => Value::int($item['bytes'] ?? 0),
                 'mime' => Value::string($item['mime'] ?? ''),
                 'focus' => Value::map($item['focus'] ?? []),
+            ], fn (mixed $v): bool => ! in_array($v, [[], '', 0], true)) + array_filter([
+                'alt' => $texts($item['alt'] ?? []),
+                'description' => $texts($item['description'] ?? []),
+            ]) + [
+                // Always sent, so clearing them replaces the stored ones; empty ones are not stored.
                 'tags' => array_values(array_filter(array_map(trim(...), explode(',', Value::string($item['tags'] ?? ''))))),
                 'language' => Value::string($item['language'] ?? ''),
-                'description' => array_filter(Value::map($item['description'] ?? []), fn (mixed $text): bool => trim(Value::string($text)) !== ''),
-            ], fn (mixed $v): bool => ! in_array($v, [[], '', 0], true));
+                'decorative' => (bool) ($item['decorative'] ?? false),
+            ] + $this->fieldsFromForm($item, $field);
             $items[] = ['key' => Value::string($item['key'] ?? ''), 'enabled' => (bool) ($item['enabled'] ?? true), 'values' => $values];
         }
 
         return $items;
+    }
+
+    /**
+     * Every listed field's value, null when cleared: pages.save merges items into the stored ones.
+     *
+     * @param  array<array-key, mixed>  $item
+     * @return array<string, mixed>
+     */
+    private function fieldsFromForm(array $item, ?Field $field): array
+    {
+        $converted = Value::list($this->fields->fromForm([['values' => Value::map($item['fields'] ?? [])]], $field));
+
+        return Value::map(Value::map($converted[0] ?? [])['values'] ?? []);
     }
 
     public function display(mixed $value): mixed

@@ -7,11 +7,13 @@ namespace LynxCms\Media\View;
 use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
 use LynxCms\Media\Values\Pageimage;
+use Stringable;
 
 /**
  * <x-lynx-image :image="$page->hero" :width="1200" :height="675" sizes="100vw" />: an img tag with
  * a cropped (both sizes) or resized size, a srcset of smaller widths, the description as alt text
- * and lazy loading (ADR-0046). Renders nothing without an image.
+ * and lazy loading (ADR-0046); with figure, a <figure> whose caption holds the file's caption and
+ * copyright fields (ADR-0160). Renders nothing without an image.
  *
  * @internal
  */
@@ -27,6 +29,7 @@ final class ImageComponent extends Component
         public ?string $alt = null,
         public ?string $sizes = null,
         public bool $lazy = true,
+        public bool $figure = false,
     ) {}
 
     public function render(): View
@@ -47,7 +50,17 @@ final class ImageComponent extends Component
             // in a queue (lynx-media.queue_sizes) is cropped by the browser at the same place.
             'cropStyle' => $isCrop ? 'object-fit: cover; object-position: '.$image->focus()['x'].'% '.$image->focus()['y'].'%' : null,
             'srcset' => $image !== null && $srcset !== [] ? $image->srcset($srcset) : null,
-            'altText' => $this->alt ?? $image?->description() ?? '',
+            'altText' => $this->alt ?? $image?->alt() ?? '',
+            // In a <figure>, the file's caption and copyright fields (ADR-0160), when its media field has them.
+            'caption' => $this->figure && $image !== null ? $this->text($image, 'caption') : null,
+            'credit' => $this->figure && $image !== null ? $this->text($image, 'copyright') : null,
         ]);
+    }
+
+    private function text(Pageimage $image, string $field): string
+    {
+        $value = $image->get($field);
+
+        return $value instanceof Stringable || is_scalar($value) ? trim((string) $value) : '';
     }
 }

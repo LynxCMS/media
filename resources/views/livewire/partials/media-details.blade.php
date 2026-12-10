@@ -1,11 +1,11 @@
-{{-- A file's details, in place of its card while it is edited: focus point, description per language, language and tags. --}}
+{{-- A file's details, in place of its card while it is edited: focus point, alt text, decorative switch and description per language, language, tags, and the fields its media field lists. --}}
 <div class="bg-card grid gap-4 rounded-md border p-4 sm:grid-cols-2" data-media-details="{{ $item['key'] }}">
     <div class="flex items-center justify-between gap-3 sm:col-span-2">
         <span class="truncate text-sm font-medium" title="{{ basename((string) $item['file']) }}">{{ basename((string) $item['file']) }}</span>
         <x-lynx-admin::ui.button variant="outline" size="xs" type="button" wire:click="$set('editing', null)">{{ __('lynx-media::admin.close') }}</x-lynx-admin::ui.button>
     </div>
     @if ($isImages)
-        <div class="grid gap-1">
+        <div class="grid content-start gap-1">
             <p class="text-sm font-medium">{{ __('lynx-media::admin.focus') }}</p>
             <p class="text-muted-foreground text-xs">{{ __('lynx-media::admin.focus_help') }}</p>
             <div class="relative cursor-crosshair overflow-hidden rounded-md"
@@ -15,38 +15,46 @@
             </div>
         </div>
     @endif
-    <div class="grid content-start gap-3">
-        <div class="grid gap-1">
-            <span class="text-sm font-medium">{{ __('lynx-media::admin.description') }}</span>
-            <x-lynx-admin::ui.tabs :value="$languages[0]['code']" class="gap-1">
-                @if (count($languages) > 1)
-                    <x-lynx-admin::ui.tabs-list variant="compact" aria-label="{{ __('lynx-media::admin.languages') }}">
-                        @foreach ($languages as $language)
-                            <x-lynx-admin::ui.tabs-trigger :value="$language['code']">{{ $language['label'] }}</x-lynx-admin::ui.tabs-trigger>
+    @if ($isImages || $isPerLanguage)
+        <div class="grid content-start gap-3">
+            @if ($isImages)
+                @include('lynx-media::livewire.partials.media-texts', ['name' => 'alt', 'rows' => 1, 'label' => __('lynx-media::admin.alt'), 'labelKey' => 'lynx-media::admin.alt_language', 'help' => __('lynx-media::admin.alt_help')])
+                <label class="flex items-start gap-2 text-sm">
+                    <x-lynx-admin::ui.switch wire:model="items.{{ $index }}.decorative" />
+                    <span class="grid gap-0.5"><span class="font-medium">{{ __('lynx-media::admin.decorative') }}</span><span class="text-muted-foreground text-xs">{{ __('lynx-media::admin.decorative_help') }}</span></span>
+                </label>
+            @endif
+            @if ($isPerLanguage)
+                <label class="grid gap-1 text-sm">
+                    <span class="font-medium">{{ __('lynx-media::admin.language') }}</span>
+                    <select class="blat-select" wire:model.live="items.{{ $index }}.language">
+                        <option value="">{{ __('lynx-media::admin.every_language') }}</option>
+                        @foreach ($languages as $option)
+                            <option value="{{ $option['code'] }}">{{ $option['label'] }}</option>
                         @endforeach
-                    </x-lynx-admin::ui.tabs-list>
-                @endif
-                @foreach ($languages as $language)
-                    <div role="tabpanel" :id="$id('blat-tabpanel', @js($language['code']))" :aria-labelledby="$id('blat-tab', @js($language['code']))" x-show="tab === @js($language['code'])" @if (! $loop->first) x-cloak @endif>
-                        <textarea rows="2" class="blat-textarea" wire:model="items.{{ $index }}.description.{{ $language['code'] }}" aria-label="{{ __('lynx-media::admin.description_language', ['language' => $language['label']]) }}"></textarea>
-                    </div>
-                @endforeach
-            </x-lynx-admin::ui.tabs>
+                    </select>
+                </label>
+            @endif
         </div>
-        @if ($isPerLanguage)
-            <label class="grid gap-1 text-sm">
-                <span class="font-medium">{{ __('lynx-media::admin.language') }}</span>
-                <select class="blat-select" wire:model.live="items.{{ $index }}.language">
-                    <option value="">{{ __('lynx-media::admin.every_language') }}</option>
-                    @foreach ($languages as $option)
-                        <option value="{{ $option['code'] }}">{{ $option['label'] }}</option>
-                    @endforeach
-                </select>
-            </label>
-        @endif
-        <label class="grid gap-1 text-sm">
-            <span class="font-medium">{{ __('lynx-media::admin.tags') }}</span>
-            <input type="text" class="blat-input" wire:model="items.{{ $index }}.tags" placeholder="{{ $allowedTags !== [] ? implode(', ', $allowedTags) : __('lynx-media::admin.tags_placeholder') }}">
-        </label>
+    @endif
+    {{-- Full width: the description, the fields the media field lists for each file (ADR-0160) as a repeater item shows its own, and the tags after them. --}}
+    <div class="grid grid-cols-12 gap-3 sm:col-span-2">
+        <div class="col-span-12">
+            @include('lynx-media::livewire.partials.media-texts', ['name' => 'description', 'rows' => 2, 'label' => __('lynx-media::admin.description'), 'labelKey' => 'lynx-media::admin.description_language'])
+        </div>
+        @foreach ($subfields as $subfield)
+            <x-lynx-admin::editor.subfield :field="$this->field" :index="$index" :subfield="$subfield"
+                :model="'items.'.$index.'.fields.'.$subfield->name()"
+                :values="(array) ($item['fields'][$subfield->name()] ?? [])"
+                :disabled="$disabled" :page-id="$pageId" />
+        @endforeach
+        {{-- A div, not a label: a button inside a label would take its clicks from the input. --}}
+        <div class="col-span-12 grid content-start gap-1 text-sm sm:col-span-6">
+            <div class="flex items-center gap-1.5">
+                <label for="media-tags-{{ $item['key'] }}" class="font-medium">{{ __('lynx-media::admin.tags') }}</label>
+                <x-lynx-admin::hint side="top" :label="__('lynx-media::admin.tags_hint_label')" data-tags-hint>{{ __('lynx-media::admin.tags_hint') }}</x-lynx-admin::hint>
+            </div>
+            <input id="media-tags-{{ $item['key'] }}" type="text" class="blat-input" wire:model="items.{{ $index }}.tags" placeholder="{{ $allowedTags !== [] ? implode(', ', $allowedTags) : __('lynx-media::admin.tags_placeholder') }}">
+        </div>
     </div>
 </div>

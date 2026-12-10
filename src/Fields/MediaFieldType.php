@@ -15,6 +15,7 @@ use LynxCms\Core\Fields\Items\ItemFieldType;
 use LynxCms\Core\Fields\Items\ItemNormalizer;
 use LynxCms\Core\Fields\Items\ItemProperty;
 use LynxCms\Core\Fields\Items\NestsInItems;
+use LynxCms\Core\Fields\Items\Subfield;
 use LynxCms\Core\Fields\NeedsSavedPage;
 use LynxCms\Core\Models\Field;
 use LynxCms\Core\Support\Value;
@@ -56,16 +57,18 @@ abstract class MediaFieldType extends ItemFieldType implements HasItemProperties
      * The type's own values of one file besides file, tags and description (dimensions, focus).
      *
      * @param  array<string, mixed>  $values
+     * @param  array<string, string>  $errors
      * @return array<string, mixed>
      */
-    abstract protected function details(array $values, string $key, ItemNormalizer $normalizer): array;
+    abstract protected function details(array $values, string $key, array &$errors): array;
 
     /**
      * The value object templates read for one file.
      *
      * @param  array<string, mixed>  $values
+     * @param  array<string, Subfield>  $subfields  name => the fields each file has
      */
-    abstract protected function file(string $key, array $values): Pagefile;
+    abstract protected function file(string $key, array $values, array $subfields): Pagefile;
 
     public function settingsSchema(JsonSchema $schema): array
     {
@@ -76,6 +79,7 @@ abstract class MediaFieldType extends ItemFieldType implements HasItemProperties
             'tags' => $schema->array()->items($schema->string())->description('Tags editors may choose; empty allows any tag.'),
             'private' => $schema->boolean()->description('Keep the files private: stored off the public disk and served only to visitors who may open the page. Switching moves existing files.'),
             'per_language' => $schema->boolean()->description('A file per language: each file has a language (or none for every language), and templates read the current language\'s files with fallback (ADR-0150). max_files counts per language.'),
+            'fields' => $schema->array()->description('Fields each file has besides its own values (ADR-0160), as a repeater lists its fields: {"name", "required", "label", "description", "notes", "width"}. Templates read them on the file: $image->copyright.'),
         ];
     }
 
@@ -89,7 +93,7 @@ abstract class MediaFieldType extends ItemFieldType implements HasItemProperties
             'tags.*' => ['string', 'max:64'],
             'private' => ['sometimes', 'boolean'],
             'per_language' => ['sometimes', 'boolean'],
-        ];
+        ] + FileFields::rules();
     }
 
     /**
@@ -112,9 +116,10 @@ abstract class MediaFieldType extends ItemFieldType implements HasItemProperties
         return (bool) ($settings['per_language'] ?? false);
     }
 
+    /** The fields each file has (ADR-0160). */
     public function subfields(array $settings, ?string $type): array
     {
-        return [];
+        return $this->subfieldsOf(Value::list($settings['fields'] ?? []));
     }
 
     /**
@@ -176,9 +181,11 @@ abstract class MediaFieldType extends ItemFieldType implements HasItemProperties
         }
 
         $key = Value::string($raw['key'] ?? '');
+        $isNew = preg_match('/^[0-9A-Z]{26}$/D', $key) !== 1;
+        $fields = FileFields::values($values, $this->subfields($settings, null), $index, $isNew, $normalizer, $errors);
 
         return [
-            'key' => preg_match('/^[0-9A-Z]{26}$/D', $key) === 1 ? $key : (string) Str::ulid(),
+            'key' => $isNew ? (string) Str::ulid() : $key,
             'type' => null,
             'enabled' => (bool) ($raw['enabled'] ?? true),
             'depth' => 0,
@@ -189,7 +196,7 @@ abstract class MediaFieldType extends ItemFieldType implements HasItemProperties
                 'tags' => MediaItemChecks::tags($values['tags'] ?? [], $settings, "{$index}.tags", $errors),
                 'description' => MediaItemChecks::descriptions($values['description'] ?? null, "{$index}.description", $errors),
                 'language' => MediaItemChecks::language($values['language'] ?? null, "{$index}.language", $errors),
-            ] + $this->details($values, $index, $normalizer), is_array($facts) ? $facts : []), fn (mixed $v): bool => ! in_array($v, [[], '', null], true)),
+            ] + $this->details($values, $index, $errors) + $fields, is_array($facts) ? $facts : []), fn (mixed $v): bool => ! in_array($v, [[], '', null], true)),
         ];
     }
 
@@ -227,12 +234,17 @@ abstract class MediaFieldType extends ItemFieldType implements HasItemProperties
     public function present(mixed $value, Field $field): mixed
     {
         $files = [];
+        $subfields = [];
+
+        foreach ($this->subfields($field->config(), null) as $subfield) {
+            $subfields[$subfield->name()] = $subfield;
+        }
 
         foreach (Value::list($value) as $item) {
             $item = Value::array($item);
 
             if ((bool) ($item['enabled'] ?? true)) {
-                $files[] = $this->file(Value::string($item['key'] ?? ''), ['private' => self::isPrivate($field->config())] + Value::map($item['values'] ?? []));
+                $files[] = $this->file(Value::string($item['key'] ?? ''), ['private' => self::isPrivate($field->config())] + Value::map($item['values'] ?? []), $subfields);
             }
         }
 
@@ -259,9 +271,10 @@ abstract class MediaFieldType extends ItemFieldType implements HasItemProperties
         $query->whereRaw('1 = 0');
     }
 
+    /** Descriptions, alt text, and the translatable fields a file has (ADR-0160). */
     protected function isTranslatedKey(string $name): bool
     {
-        return $name === 'description';
+        return in_array($name, ['description', 'alt'], true) || parent::isTranslatedKey($name);
     }
 
     protected function itemType(mixed $type, int $index, array $settings, ItemNormalizer $normalizer): ?string
