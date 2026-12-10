@@ -44,7 +44,8 @@ final readonly class MediaConverter implements FormConverter, PreparesDisplay
                 'tags' => implode(', ', Value::strings($values['tags'] ?? [])),
                 'language' => Value::string($values['language'] ?? ''),
                 'alt' => $perLanguage($values['alt'] ?? []),
-                'decorative' => (bool) ($values['decorative'] ?? false),
+                // Null until an editor sets it: a library file's own setting applies (ADR-0162).
+                'decorative' => ($values['decorative'] ?? null) === null ? null : (bool) $values['decorative'],
                 'description' => $perLanguage($values['description'] ?? []),
                 'fields' => Value::map(Value::map(Value::list($fields)[$index] ?? [])['values'] ?? []),
             ];
@@ -78,7 +79,7 @@ final readonly class MediaConverter implements FormConverter, PreparesDisplay
                 // Always sent, so clearing them replaces the stored ones; empty ones are not stored.
                 'tags' => array_values(array_filter(array_map(trim(...), explode(',', Value::string($item['tags'] ?? ''))))),
                 'language' => Value::string($item['language'] ?? ''),
-                'decorative' => (bool) ($item['decorative'] ?? false),
+                'decorative' => ($item['decorative'] ?? null) === null ? null : (bool) $item['decorative'],
             ] + $this->fieldsFromForm($item, $field);
             $items[] = ['key' => Value::string($item['key'] ?? ''), 'enabled' => (bool) ($item['enabled'] ?? true), 'values' => $values];
         }

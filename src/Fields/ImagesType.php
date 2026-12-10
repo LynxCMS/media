@@ -70,8 +70,8 @@ final class ImagesType extends MediaFieldType
 
         return [
             'alt' => MediaItemChecks::descriptions($values['alt'] ?? null, "{$key}.alt", $errors),
-            // Only stored when on: an image is described unless an editor says it is decoration.
-            'decorative' => (bool) ($values['decorative'] ?? false) ?: null,
+            // Only an editor's own choice is stored, on or off: without one, a library file's applies (ADR-0162).
+            'decorative' => ($values['decorative'] ?? null) === null ? null : (bool) $values['decorative'],
             'width' => Value::int($values['width'] ?? 0),
             'height' => Value::int($values['height'] ?? 0),
             // Only an editor's own focus point is stored: without one, a library file's applies (ADR-0162).

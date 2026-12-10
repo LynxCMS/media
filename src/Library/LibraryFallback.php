@@ -65,7 +65,7 @@ final class LibraryFallback
 
     /**
      * A file's values with its row's details under the page's own: texts per language, tags when
-     * the page has none, the focus point when the page has none of its own, and decorative when either says so.
+     * the page has none, and the focus point and decorative switch when the page has none of its own.
      *
      * @param  array<string, mixed>  $values
      * @param  array<string, mixed>  $row  details()
@@ -82,7 +82,7 @@ final class LibraryFallback
         }
 
         $values['tags'] = Value::list($values['tags'] ?? []) !== [] ? $values['tags'] : $row['tags'];
-        $values['decorative'] = (bool) ($values['decorative'] ?? false) || (bool) $row['decorative'];
+        $values['decorative'] = ($values['decorative'] ?? null) === null ? (bool) $row['decorative'] : (bool) $values['decorative'];
         if (Value::map($values['focus'] ?? []) === [] && ($row['focus'] ?? null) !== null) {
             $values['focus'] = $row['focus'];
         }

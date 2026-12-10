@@ -23,6 +23,8 @@ return [
     'alt_help' => 'Read by screen readers and shown when the image does not load. Without it, the description is used.',
     'decorative' => 'Decorative',
     'decorative_help' => 'Screen readers skip the image.',
+    'decorative_library' => "Uses the library's setting. Switch it to set this page's own.",
+    'decorative_use_library' => "Use the library's setting",
     'description' => 'Description',
     'description_language' => 'Description (:language)',
     'languages' => 'Languages',

@@ -30,10 +30,22 @@
         <div class="grid content-start gap-3">
             @if ($isImages)
                 @include('lynx-media::livewire.partials.media-texts', ['name' => 'alt', 'placeholders' => $library[$item['file']]['alt'] ?? [], 'rows' => 1, 'label' => __('lynx-media::admin.alt'), 'labelKey' => 'lynx-media::admin.alt_language', 'help' => __('lynx-media::admin.alt_help')])
-                <label class="flex items-start gap-2 text-sm">
-                    <x-lynx-admin::ui.switch wire:model="items.{{ $index }}.decorative" />
-                    <span class="grid gap-0.5"><span class="font-medium">{{ __('lynx-media::admin.decorative') }}</span><span class="text-muted-foreground text-xs">{{ __('lynx-media::admin.decorative_help') }}</span></span>
-                </label>
+                @php
+                    $libraryDecorative = $library[$item['file']]['decorative'] ?? null;
+                    $ownDecorative = $item['decorative'] ?? null;
+                    $isLibraryDecorative = $ownDecorative === null && $libraryDecorative !== null;
+                @endphp
+                <div class="grid gap-1" data-media-decorative-source="{{ $isLibraryDecorative ? 'library' : 'own' }}">
+                    <label class="flex items-start gap-2 text-sm">
+                        <x-lynx-admin::ui.switch :checked="(bool) ($ownDecorative ?? $libraryDecorative)" :disabled="$disabled" wire:click="toggleDecorative({{ $index }})" wire:key="decorative-{{ $item['key'] }}-{{ var_export($ownDecorative, true) }}" />
+                        <span class="grid gap-0.5"><span class="font-medium">{{ __('lynx-media::admin.decorative') }}</span><span class="text-muted-foreground text-xs">{{ $isLibraryDecorative ? __('lynx-media::admin.decorative_library') : __('lynx-media::admin.decorative_help') }}</span></span>
+                    </label>
+                    @if ($libraryDecorative !== null && $ownDecorative !== null && ! $disabled)
+                        <div>
+                            <x-lynx-admin::ui.button variant="outline" size="xs" type="button" wire:click="inheritDecorative({{ $index }})" data-media-inherit-decorative>{{ __('lynx-media::admin.decorative_use_library') }}</x-lynx-admin::ui.button>
+                        </div>
+                    @endif
+                </div>
             @endif
             @if ($isPerLanguage)
                 <label class="grid gap-1 text-sm">

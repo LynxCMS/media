@@ -17,11 +17,11 @@ use LynxCms\Admin\Editor\LocalizedForm;
 use LynxCms\Core\Support\Value;
 use LynxCms\Media\Actions\StoreMedia;
 use LynxCms\Media\Admin\Livewire\Concerns\ChoosesFromLibrary;
+use LynxCms\Media\Admin\Livewire\Concerns\UsesLibraryDetails;
 use LynxCms\Media\Admin\MediaConverter;
 use LynxCms\Media\Fields\ImagesType;
 use LynxCms\Media\Fields\MediaFieldType;
 use LynxCms\Media\Images\ImageLimits;
-use LynxCms\Media\Library\LibraryFallback;
 use LynxCms\Media\Library\LibraryTypes;
 
 /**
@@ -37,6 +37,7 @@ use LynxCms\Media\Library\LibraryTypes;
 final class MediaField extends Component
 {
     use ChoosesFromLibrary;
+    use UsesLibraryDetails;
     use WithFileUploads;
 
     /** @var list<array<string, mixed>> form items (MediaConverter) */
@@ -148,14 +149,6 @@ final class MediaField extends Component
         }
     }
 
-    /** Drops the file's own focus point, so a library file's applies. */
-    public function inheritFocus(int $index): void
-    {
-        if (isset($this->items[$index]) && ! $this->disabled) {
-            $this->items[$index]['focus'] = null;
-        }
-    }
-
     /** The focus point picked on the preview, in percent. */
     public function focus(int $index, int|float $x, int|float $y): void
     {
@@ -202,48 +195,6 @@ final class MediaField extends Component
             'pickerRemaining' => $this->picking === null ? 0 : ($this->room($max, $this->picking === 'shared' || $this->language === '' ? null : $this->language) ?? 0),
             'field' => $definition,
         ]);
-    }
-
-    /**
-     * What each library file the field holds reads from its row while the page leaves it empty
-     * (ADR-0162): its focus point, and its alt text and description per language, as placeholders.
-     *
-     * @return array<string, array{focus: array<string, mixed>, alt: array<string, string>, description: array<string, string>}> file => details
-     */
-    private function libraryDetails(): array
-    {
-        $files = array_map(fn (array $item): string => Value::string($item['file'] ?? ''), $this->items);
-        $library = app(LibraryFallback::class);
-        $library->load($files);
-        $details = [];
-
-        foreach ($files as $file) {
-            $row = $library->details($file);
-
-            if ($row !== []) {
-                $details[$file] = [
-                    'focus' => Value::map($row['focus'] ?? ['x' => 50, 'y' => 50, 'zoom' => 0]),
-                    'alt' => $this->placeholders(Value::map($row['alt'] ?? [])),
-                    'description' => $this->placeholders(Value::map($row['description'] ?? [])),
-                ];
-            }
-        }
-
-        return $details;
-    }
-
-    /**
-     * A row's text for each editor language: its own, or the default language's.
-     *
-     * @param  array<string, mixed>  $texts  language code => text
-     * @return array<string, string>
-     */
-    private function placeholders(array $texts): array
-    {
-        $languages = array_column(LocalizedForm::languages(), 'code');
-        $default = Value::string($texts[$languages[0] ?? ''] ?? '');
-
-        return array_combine($languages, array_map(fn (string $code): string => Value::string($texts[$code] ?? '') ?: $default, $languages));
     }
 
     /**

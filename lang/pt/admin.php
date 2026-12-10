@@ -23,6 +23,8 @@ return [
     'alt_help' => 'Lido pelos leitores de ecrã e mostrado quando a imagem não carrega. Sem ele, é usada a descrição.',
     'decorative' => 'Decorativa',
     'decorative_help' => 'Os leitores de ecrã ignoram a imagem.',
+    'decorative_library' => 'Usa a definição da biblioteca. Mude-a para definir a desta página.',
+    'decorative_use_library' => 'Usar a definição da biblioteca',
     'description' => 'Descrição',
     'description_language' => 'Descrição (:language)',
     'languages' => 'Idiomas',
