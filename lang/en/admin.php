@@ -119,4 +119,10 @@ return [
         'limit' => '{1} This field takes 1 more file.|[2,*] This field takes :count more files.',
         'add' => '{0} Add files|{1} Add 1 file|[2,*] Add :count files',
     ],
+    'field_library' => [
+        'title' => 'Library files in this field',
+        'help' => "Library files stay public, so the field can't be private while it holds them. Remove them on these pages first.",
+        'more_pages' => '{1} 1 more page|[2,*] :count more pages',
+        'more_files' => '{1} 1 more file|[2,*] :count more files',
+    ],
 ];

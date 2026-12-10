@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Route;
 use Livewire\Livewire;
 use LynxCms\Admin\Admin;
 use LynxCms\Admin\AdminAccess;
+use LynxCms\Admin\AdminSlots;
 use LynxCms\Admin\Editor\FieldInputs;
 use LynxCms\Admin\Editor\LinkFiles;
 use LynxCms\Admin\Navigation;
@@ -39,5 +40,6 @@ final class AdminIntegration
         app(Navigation::class)->add('lynx-media::admin.library.title', 'lynx.admin.media', order: self::NAVIGATION_ORDER, visible: fn (): bool => app(AdminAccess::class)->allows('media.view'), icon: 'images', shortcut: 'l');
         Admin::routes(fn () => Route::view('media', 'lynx-media::admin.library')->name('media'));
         app(LinkFiles::class)->add((new PageMediaFiles)(...));
+        app(AdminSlots::class)->addView(AdminSlots::FIELD_SETTING, 'lynx-media::admin.field-library-files');
     }
 }

@@ -119,4 +119,10 @@ return [
         'limit' => '{1} Este campo acepta 1 archivo más.|[2,*] Este campo acepta :count archivos más.',
         'add' => '{0} Añadir archivos|{1} Añadir 1 archivo|[2,*] Añadir :count archivos',
     ],
+    'field_library' => [
+        'title' => 'Archivos de la biblioteca en este campo',
+        'help' => 'Los archivos de la biblioteca son públicos, así que el campo no puede ser privado mientras los contenga. Quítalos primero en estas páginas.',
+        'more_pages' => '{1} 1 página más|[2,*] :count páginas más',
+        'more_files' => '{1} 1 archivo más|[2,*] :count archivos más',
+    ],
 ];
