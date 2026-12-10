@@ -15,6 +15,8 @@ return [
     'drag_hint' => 'Drag to reorder, or use the arrows.',
     'focus' => 'Focus point',
     'focus_help' => 'Click what crops must keep in view.',
+    'focus_library' => "Uses the library's focus point. Click the image to set this page's own.",
+    'focus_use_library' => "Use the library's focus point",
     'alt' => 'Alt text',
     'alt_language' => 'Alt text (:language)',
     'alt_help' => 'Read by screen readers and shown when the image does not load. Without it, the description is used.',
@@ -105,5 +107,14 @@ return [
         'alt_decorative' => 'Decorative',
         'alt_none' => 'Not an image',
         'alt_unknown' => 'On page',
+    ],
+    'picker' => [
+        'open' => 'Choose from library',
+        'title' => 'Choose from library',
+        'description' => 'Files you may see that this field takes. Select them, then add them to the field.',
+        'select' => 'Select :file',
+        'none' => 'No files here that this field takes.',
+        'limit' => '{1} This field takes 1 more file.|[2,*] This field takes :count more files.',
+        'add' => '{0} Add files|{1} Add 1 file|[2,*] Add :count files',
     ],
 ];

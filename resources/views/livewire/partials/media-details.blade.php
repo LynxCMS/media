@@ -5,14 +5,25 @@
         <x-lynx-admin::ui.button variant="outline" size="xs" type="button" wire:click="$set('editing', null)">{{ __('lynx-media::admin.close') }}</x-lynx-admin::ui.button>
     </div>
     @if ($isImages)
-        <div class="grid content-start gap-1">
+        @php
+            // A library file's focus point applies until the editor sets the page's own (ADR-0162).
+            $inheritedFocus = $libraryFocus[$item['file']] ?? null;
+            $isOwnFocus = ($item['focus'] ?? null) !== null || $inheritedFocus === null;
+            $shownFocus = $item['focus'] ?? $inheritedFocus ?? ['x' => 50, 'y' => 50];
+        @endphp
+        <div class="grid content-start gap-1" data-media-focus-source="{{ $isOwnFocus ? 'own' : 'library' }}">
             <p class="text-sm font-medium">{{ __('lynx-media::admin.focus') }}</p>
-            <p class="text-muted-foreground text-xs">{{ __('lynx-media::admin.focus_help') }}</p>
+            <p class="text-muted-foreground text-xs">{{ $isOwnFocus ? __('lynx-media::admin.focus_help') : __('lynx-media::admin.focus_library') }}</p>
             <div class="relative cursor-crosshair overflow-hidden rounded-md"
                  x-on:click="const r = $el.getBoundingClientRect(); $wire.focus({{ $index }}, (($event.clientX - r.left) / r.width) * 100, (($event.clientY - r.top) / r.height) * 100)">
                 <img src="{{ app(\LynxCms\Media\MediaPaths::class)->url((string) $item['file']) }}" alt="" class="w-full">
-                <span class="pointer-events-none absolute size-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-primary/70 shadow" style="left: {{ $item['focus']['x'] ?? 50 }}%; top: {{ $item['focus']['y'] ?? 50 }}%"></span>
+                <span class="pointer-events-none absolute size-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-primary/70 shadow" style="left: {{ $shownFocus['x'] ?? 50 }}%; top: {{ $shownFocus['y'] ?? 50 }}%"></span>
             </div>
+            @if ($inheritedFocus !== null && ($item['focus'] ?? null) !== null && ! $disabled)
+                <div>
+                    <x-lynx-admin::ui.button variant="outline" size="xs" type="button" wire:click="inheritFocus({{ $index }})" data-media-inherit-focus>{{ __('lynx-media::admin.focus_use_library') }}</x-lynx-admin::ui.button>
+                </div>
+            @endif
         </div>
     @endif
     @if ($isImages || $isPerLanguage)

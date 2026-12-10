@@ -13,7 +13,8 @@ use LynxCms\Media\MediaTables;
 /**
  * Keeps the library's rows and usages in step with pages' values (ADR-0161, ADR-0165). A sync
  * adds the row of each public file a page's values hold, removes the row of a file a private field
- * holds, and brings the page's usages in line. Runs inside the action that changed the values.
+ * holds, and brings the page's usages in line. A page file another page uses becomes a library
+ * file (LibraryAdoption). Runs inside the action that changed the values.
  *
  * @internal
  */
@@ -22,7 +23,7 @@ final readonly class MediaUsageIndex
     /** Pages read per query. */
     private const int CHUNK = 500;
 
-    public function __construct(private MediaValueScanner $scanner, private MediaPaths $paths) {}
+    public function __construct(private MediaValueScanner $scanner, private MediaPaths $paths, private LibraryAdoption $adoption) {}
 
     /** @param  list<int>  $pageIds */
     public function sync(array $pageIds): void
@@ -89,6 +90,8 @@ final readonly class MediaUsageIndex
         foreach (array_chunk($inserts, self::CHUNK) as $chunk) {
             DB::table(MediaTables::USAGES)->insert($chunk);
         }
+
+        $this->adoption->adopt($pageIds);
     }
 
     /**

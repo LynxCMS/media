@@ -19,6 +19,7 @@ use LynxCms\Core\Fields\Items\Subfield;
 use LynxCms\Core\Fields\NeedsSavedPage;
 use LynxCms\Core\Models\Field;
 use LynxCms\Core\Support\Value;
+use LynxCms\Media\Library\LibraryFallback;
 use LynxCms\Media\MediaPaths;
 use LynxCms\Media\Values\MediaLanguages;
 use LynxCms\Media\Values\MediaList;
@@ -67,8 +68,9 @@ abstract class MediaFieldType extends ItemFieldType implements HasItemProperties
      *
      * @param  array<string, mixed>  $values
      * @param  array<string, Subfield>  $subfields  name => the fields each file has
+     * @param  array<string, mixed>  $library  a library file's details on its row (LibraryFallback)
      */
-    abstract protected function file(string $key, array $values, array $subfields): Pagefile;
+    abstract protected function file(string $key, array $values, array $subfields, array $library = []): Pagefile;
 
     public function settingsSchema(JsonSchema $schema): array
     {
@@ -172,7 +174,7 @@ abstract class MediaFieldType extends ItemFieldType implements HasItemProperties
 
         $facts = [];
 
-        if (preg_match('/^\d+\/(?!\.)[A-Za-z0-9._-]+$/D', $file) !== 1) {
+        if (preg_match(MediaPaths::STORED_NAME, $file) !== 1) {
             $errors["{$index}.file"] = Value::string(__('lynx-media::validation.stored_name'));
         } else {
             // On a save, only this page's own files, with their real size, type and dimensions.
@@ -240,12 +242,16 @@ abstract class MediaFieldType extends ItemFieldType implements HasItemProperties
             $subfields[$subfield->name()] = $subfield;
         }
 
-        foreach (Value::list($value) as $item) {
-            $item = Value::array($item);
+        $items = array_values(array_filter(array_map(Value::array(...), Value::list($value)), fn (array $item): bool => (bool) ($item['enabled'] ?? true)));
+        $isPrivate = self::isPrivate($field->config());
+        // A library file's details the page leaves out come from its row (ADR-0162).
+        $library = app(LibraryFallback::class);
+        $library->load($isPrivate ? [] : array_map(fn (array $item): string => Value::string(Value::map($item['values'] ?? [])['file'] ?? ''), $items));
 
-            if ((bool) ($item['enabled'] ?? true)) {
-                $files[] = $this->file(Value::string($item['key'] ?? ''), ['private' => self::isPrivate($field->config())] + Value::map($item['values'] ?? []), $subfields);
-            }
+        foreach ($items as $item) {
+            $values = Value::map($item['values'] ?? []);
+            $row = $isPrivate ? [] : $library->details(Value::string($values['file'] ?? ''));
+            $files[] = $this->file(Value::string($item['key'] ?? ''), ['private' => $isPrivate] + $values, $subfields, $row);
         }
 
         // A file per language: the current language's files, with fallback (ADR-0150).

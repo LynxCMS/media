@@ -7,6 +7,7 @@ namespace LynxCms\Media;
 use Illuminate\Support\Str;
 use LynxCms\Core\Content\PageFiles;
 use LynxCms\Media\Actions\StoreMedia;
+use LynxCms\Media\Library\LibraryRows;
 
 /**
  * Media files for content packages (ADR-0050): read from and written to the media disk, in the
@@ -34,6 +35,13 @@ final readonly class MediaPageFiles implements PageFiles
 
     public function write(int $pageId, string $file, string $contents, bool $dryRun = false): string
     {
+        // A library file is shared (ADR-0162): a copy of the page uses the same one, while it is stored.
+        $row = app(LibraryRows::class)->findByPath($this->paths->diskName(false), $file);
+
+        if ($row !== null && $row->home_page_id === null && $this->paths->disk(false)->exists($this->paths->path($file))) {
+            return $file;
+        }
+
         $name = basename($file);
         $target = "{$pageId}/{$name}";
         $existing = $this->read($target);

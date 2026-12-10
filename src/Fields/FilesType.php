@@ -37,10 +37,11 @@ final class FilesType extends MediaFieldType
     /**
      * @param  array<string, mixed>  $values
      * @param  array<string, Subfield>  $subfields
+     * @param  array<string, mixed>  $library  a library file's details (LibraryFallback)
      */
-    protected function file(string $key, array $values, array $subfields): Pagefile
+    protected function file(string $key, array $values, array $subfields, array $library = []): Pagefile
     {
-        return new Pagefile($key, $values, $subfields);
+        return new Pagefile($key, $values, $subfields, $library);
     }
 
     protected function fileClass(): string

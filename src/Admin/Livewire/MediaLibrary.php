@@ -23,6 +23,7 @@ use LynxCms\Media\Images\ImageLimits;
 use LynxCms\Media\Library\AltTexts;
 use LynxCms\Media\Library\LibraryFilter;
 use LynxCms\Media\Library\LibraryFolders;
+use LynxCms\Media\Library\LibraryPages;
 use LynxCms\Media\Library\LibraryQuery;
 use stdClass;
 
@@ -45,9 +46,6 @@ final class MediaLibrary extends Component
     public const int PAGE_SIZE = 60;
 
     public const array VIEWS = ['grid', 'list'];
-
-    /** Pages linked on either side of the current one. */
-    private const int PAGE_WINDOW = 2;
 
     /** The open folder; null for the Main library. */
     #[Url]
@@ -151,7 +149,7 @@ final class MediaLibrary extends Component
             'trail' => $this->folder === null ? [] : $this->folders()->trail($this->folder),
             'total' => $total,
             'lastPage' => $lastPage,
-            'pages' => $this->pageLinks($lastPage),
+            'pages' => LibraryPages::links($this->page, $lastPage),
             'isFiltered' => trim($this->search) !== '' || $this->type !== '' || $this->isUnused || $this->isMissingAlt,
             'canUpload' => $access->allows('media.upload'),
             'canManage' => $access->allows('media.manage'),
@@ -214,25 +212,5 @@ final class MediaLibrary extends Component
     private function folders(): LibraryFolders
     {
         return app(LibraryFolders::class);
-    }
-
-    /**
-     * The first, the last, and the pages around the current one; null marks a gap.
-     *
-     * @return list<int|null>
-     */
-    private function pageLinks(int $lastPage): array
-    {
-        $links = [];
-
-        foreach (range(1, $lastPage) as $page) {
-            if ($page === 1 || $page === $lastPage || abs($page - $this->page) <= self::PAGE_WINDOW) {
-                $links[] = $page;
-            } elseif (end($links) !== null) {
-                $links[] = null;
-            }
-        }
-
-        return $links;
     }
 }

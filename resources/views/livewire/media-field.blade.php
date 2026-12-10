@@ -36,6 +36,7 @@
             @endif
             @if ($canAdd)
                 @include('lynx-media::livewire.partials.media-upload', ['model' => 'uploads'])
+                @includeWhen($canChoose, 'lynx-media::livewire.partials.media-choose', ['group' => 'language'])
             @endif
         </section>
         <section class="grid gap-2 border-t pt-3" data-media-group="shared" aria-label="{{ __('lynx-media::admin.shared_files') }}">
@@ -45,6 +46,7 @@
             @endif
             @if ($canAddShared)
                 @include('lynx-media::livewire.partials.media-upload', ['model' => 'sharedUploads'])
+                @includeWhen($canChoose, 'lynx-media::livewire.partials.media-choose', ['group' => 'shared'])
             @endif
         </section>
     @elseif ($items !== [])
@@ -62,8 +64,23 @@
 
     @if ($canAdd && ! ($isPerLanguage && count($languages) > 1))
         @include('lynx-media::livewire.partials.media-upload', ['model' => 'uploads'])
+        @includeWhen($canChoose, 'lynx-media::livewire.partials.media-choose', ['group' => 'language'])
     @elseif ($pageId === null && ! $disabled)
         <p class="text-muted-foreground text-sm">{{ __($isImages ? 'lynx-media::admin.save_first_images' : 'lynx-media::admin.save_first_files') }}</p>
+    @endif
+    @if ($canChoose)
+        {{-- Choose from library: the picker is drawn while it is open, for the group it adds to. --}}
+        <x-lynx-admin::ui.dialog :id="$this->pickerDialog()" data-media-picker>
+            <x-lynx-admin::ui.dialog-content class="max-w-[calc(100vw-2rem)] gap-3 sm:max-w-4xl">
+                <x-lynx-admin::ui.dialog-header>
+                    <x-lynx-admin::ui.dialog-title>{{ __('lynx-media::admin.picker.title') }}</x-lynx-admin::ui.dialog-title>
+                    <x-lynx-admin::ui.dialog-description>{{ __('lynx-media::admin.picker.description') }}</x-lynx-admin::ui.dialog-description>
+                </x-lynx-admin::ui.dialog-header>
+                @if ($picking !== null)
+                    <livewire:lynx-media.picker :field="$this->field" :owner="$this->getId()" :remaining="$pickerRemaining" :wire:key="'picker-'.$picking.'-'.$language" />
+                @endif
+            </x-lynx-admin::ui.dialog-content>
+        </x-lynx-admin::ui.dialog>
     @endif
     @error('uploads') <p data-error-for="uploads" role="alert" class="text-destructive text-sm">{{ $message }}</p> @enderror
     @error('sharedUploads') <p data-error-for="sharedUploads" role="alert" class="text-destructive text-sm">{{ $message }}</p> @enderror

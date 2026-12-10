@@ -47,6 +47,15 @@ final readonly class LibraryQuery
             app(MissingAltTexts::class)->apply($query);
         }
 
+        if ($filter->extensions !== []) {
+            // Stored names end with the extension in lower case (UploadReader).
+            $query->where(function (Builder $names) use ($filter): void {
+                foreach ($filter->extensions as $extension) {
+                    $names->orWhere('path', 'like', '%.'.$extension);
+                }
+            });
+        }
+
         return $query;
     }
 

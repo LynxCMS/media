@@ -11,6 +11,7 @@ use LynxCms\Admin\AdminAccess;
 use LynxCms\Admin\Editor\FieldInputs;
 use LynxCms\Admin\Editor\LinkFiles;
 use LynxCms\Admin\Navigation;
+use LynxCms\Media\Admin\Livewire\LibraryPicker;
 use LynxCms\Media\Admin\Livewire\MediaDetails;
 use LynxCms\Media\Admin\Livewire\MediaField;
 use LynxCms\Media\Admin\Livewire\MediaLibrary;
@@ -34,6 +35,7 @@ final class AdminIntegration
         Livewire::component('lynx-media.field', MediaField::class);
         Livewire::component('lynx-media.library', MediaLibrary::class);
         Livewire::component('lynx-media.details', MediaDetails::class);
+        Livewire::component('lynx-media.picker', LibraryPicker::class);
         app(Navigation::class)->add('lynx-media::admin.library.title', 'lynx.admin.media', order: self::NAVIGATION_ORDER, visible: fn (): bool => app(AdminAccess::class)->allows('media.view'), icon: 'images', shortcut: 'l');
         Admin::routes(fn () => Route::view('media', 'lynx-media::admin.library')->name('media'));
         app(LinkFiles::class)->add((new PageMediaFiles)(...));

@@ -7,6 +7,7 @@ namespace LynxCms\Media\Fields;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use LynxCms\Contracts\Fields\Comparison;
 use LynxCms\Core\Fields\Items\ItemProperty;
+use LynxCms\Core\Fields\Items\Subfield;
 use LynxCms\Core\Support\Value;
 use LynxCms\Media\Values\Pageimage;
 
@@ -73,7 +74,8 @@ final class ImagesType extends MediaFieldType
             'decorative' => (bool) ($values['decorative'] ?? false) ?: null,
             'width' => Value::int($values['width'] ?? 0),
             'height' => Value::int($values['height'] ?? 0),
-            'focus' => [
+            // Only an editor's own focus point is stored: without one, a library file's applies (ADR-0162).
+            'focus' => $focus === [] ? null : [
                 'x' => $this->percent($focus['x'] ?? 50),
                 'y' => $this->percent($focus['y'] ?? 50),
                 'zoom' => $this->percent($focus['zoom'] ?? 0),
@@ -81,9 +83,14 @@ final class ImagesType extends MediaFieldType
         ];
     }
 
-    protected function file(string $key, array $values, array $subfields): Pageimage
+    /**
+     * @param  array<string, mixed>  $values
+     * @param  array<string, Subfield>  $subfields
+     * @param  array<string, mixed>  $library  a library file's details (LibraryFallback)
+     */
+    protected function file(string $key, array $values, array $subfields, array $library = []): Pageimage
     {
-        return new Pageimage($key, $values, $subfields);
+        return new Pageimage($key, $values, $subfields, $library);
     }
 
     private function percent(mixed $value): int

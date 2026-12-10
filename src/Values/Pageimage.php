@@ -34,7 +34,7 @@ final class Pageimage extends Pagefile
      */
     public function focus(): array
     {
-        $focus = Value::map($this->values['focus'] ?? []);
+        $focus = Value::map($this->details()['focus'] ?? []);
 
         return ['x' => Value::int($focus['x'] ?? 50, 50), 'y' => Value::int($focus['y'] ?? 50, 50), 'zoom' => Value::int($focus['zoom'] ?? 0)];
     }
@@ -149,7 +149,7 @@ final class Pageimage extends Pagefile
      */
     public function with(array $changes): self
     {
-        return new self($this->key, $changes + $this->values, $this->subfields);
+        return new self($this->key, $changes + $this->values, $this->subfields, $this->library);
     }
 
     /**
@@ -162,7 +162,7 @@ final class Pageimage extends Pagefile
             return '';
         }
 
-        $alt = LocalizedText::from($this->values['alt'] ?? [])->in();
+        $alt = LocalizedText::from($this->details()['alt'] ?? [])->in();
 
         return $alt !== '' ? $alt : $this->description();
     }
@@ -170,6 +170,6 @@ final class Pageimage extends Pagefile
     /** Whether an editor marked the image as decoration, with nothing for screen readers to read. */
     public function isDecorative(): bool
     {
-        return (bool) ($this->values['decorative'] ?? false);
+        return (bool) ($this->details()['decorative'] ?? false);
     }
 }

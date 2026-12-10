@@ -42,6 +42,8 @@ final readonly class LibraryDetails
             $this->saveText($id, $languageId, $columns);
         }
 
+        app(LibraryFallback::class)->forget();
+
         return array_intersect_key($details, array_flip(['alt', 'description', 'tags', 'focus', 'decorative', 'folder']));
     }
 

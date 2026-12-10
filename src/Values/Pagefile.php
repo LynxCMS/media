@@ -9,6 +9,7 @@ use LynxCms\Core\Fields\Items\Subfield;
 use LynxCms\Core\Pages\Items\Item;
 use LynxCms\Core\Support\LocalizedText;
 use LynxCms\Core\Support\Value;
+use LynxCms\Media\Library\LibraryFallback;
 use LynxCms\Media\MediaPaths;
 use Stringable;
 
@@ -24,15 +25,16 @@ class Pagefile implements Stringable
     /**
      * @param  array<string, mixed>  $values  the stored item values: file, bytes, mime, tags, description...
      * @param  array<string, Subfield>  $subfields  name => the fields each file of its media field has
+     * @param  array<string, mixed>  $library  a library file's details on its row, read under the page's own (ADR-0162)
      */
-    public function __construct(protected readonly string $key, protected readonly array $values, protected readonly array $subfields = []) {}
+    public function __construct(protected readonly string $key, protected readonly array $values, protected readonly array $subfields = [], protected readonly array $library = []) {}
 
     public function key(): string
     {
         return $this->key;
     }
 
-    /** The stored name, "{page id}/{file}". */
+    /** The stored name, "{page id}/{file}" or "library/{id}/{file}". */
     public function file(): string
     {
         return Value::string($this->values['file'] ?? '');
@@ -88,13 +90,13 @@ class Pagefile implements Stringable
 
     public function description(): string
     {
-        return LocalizedText::from($this->values['description'] ?? [])->in();
+        return LocalizedText::from($this->details()['description'] ?? [])->in();
     }
 
     /** @return list<string> */
     public function tags(): array
     {
-        return Value::strings($this->values['tags'] ?? []);
+        return Value::strings($this->details()['tags'] ?? []);
     }
 
     public function hasTag(string $tag): bool
@@ -129,6 +131,16 @@ class Pagefile implements Stringable
     public function stored(): array
     {
         return $this->values;
+    }
+
+    /**
+     * The values the file's details are read from: the page's own, with a library file's row under them.
+     *
+     * @return array<string, mixed>
+     */
+    protected function details(): array
+    {
+        return $this->library === [] ? $this->values : LibraryFallback::under($this->values, $this->library);
     }
 
     public function __toString(): string

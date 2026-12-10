@@ -38,6 +38,7 @@ use LynxCms\Media\Http\ServePrivateMedia;
 use LynxCms\Media\Http\ServeRemoteMedia;
 use LynxCms\Media\Http\ServeSignedMedia;
 use LynxCms\Media\Images\SizeQueue;
+use LynxCms\Media\Library\LibraryFallback;
 use LynxCms\Media\Library\LibraryHooks;
 use LynxCms\Media\View\ImageComponent;
 
@@ -58,6 +59,7 @@ final class MediaServiceProvider extends ServiceProvider
         // Lists each media folder once per request (lynx-media.queue_sizes).
         $this->app->scoped(SizeQueue::class);
         $this->app->scoped(StoredFileCheck::class);
+        $this->app->scoped(LibraryFallback::class);
         $this->app->singleton(HostResolver::class, DnsHostResolver::class);
         $this->app->singleton(MovePrivateMedia::class);
         $this->app->singleton(PageFiles::class, MediaPageFiles::class);

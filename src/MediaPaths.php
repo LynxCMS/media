@@ -14,12 +14,16 @@ use LynxCms\Core\Support\Value;
 /**
  * Where media files live (ADR-0046): {root}/{owner page id}/{file} on the configured disk, or on
  * the private disk for private fields (ADR-0077). Stored values hold "{owner page id}/{file}", so a
- * draft's copy of a value points at the same file.
+ * draft's copy of a value points at the same file, or a library file's "library/{row id}/{file}"
+ * (ADR-0161).
  *
  * @internal
  */
 final class MediaPaths
 {
+    /** A stored file's name: a page's folder or a library file's ("library/7"), then a plain name that doesn't start with a dot. */
+    public const string STORED_NAME = '/^(?:\d+|library\/\d+)\/(?!\.)[A-Za-z0-9._-]+$/D';
+
     /** Set while a private field's files are written by code that names no field (content packages). */
     private bool $isWritingPrivate = false;
 

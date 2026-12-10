@@ -21,9 +21,6 @@ use LynxCms\Media\MediaPaths;
  */
 final readonly class RemoteMedia
 {
-    /** A stored file: a page folder and a plain name that doesn't start with a dot. */
-    private const string STORED_NAME = '/^\d+\/(?!\.)[A-Za-z0-9._-]+$/D';
-
     private const int DEFAULT_MAX_KB = 51200;
 
     public function __construct(private MediaPaths $paths, private RemoteFile $remote) {}
@@ -43,7 +40,7 @@ final readonly class RemoteMedia
             return true;
         }
 
-        if (! $this->isEnabled() || preg_match(self::STORED_NAME, $file) !== 1) {
+        if (! $this->isEnabled() || preg_match(MediaPaths::STORED_NAME, $file) !== 1) {
             return false;
         }
 

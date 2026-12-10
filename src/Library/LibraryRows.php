@@ -24,6 +24,14 @@ final readonly class LibraryRows
         return $row instanceof stdClass ? $row : null;
     }
 
+    /** The row of a stored file, by its disk's name and its path (ADR-0165). */
+    public function findByPath(string $disk, string $path): ?stdClass
+    {
+        $row = DB::table(MediaTables::MEDIA)->where('disk', $disk)->where('path', $path)->first();
+
+        return $row instanceof stdClass ? $row : null;
+    }
+
     /**
      * Alt text and description by language id.
      *

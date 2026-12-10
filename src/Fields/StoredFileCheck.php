@@ -12,12 +12,15 @@ use LynxCms\Core\Pages\Saving\LockedFields;
 use LynxCms\Core\Pages\Saving\SavingPage;
 use LynxCms\Core\Permissions\Authorizer;
 use LynxCms\Core\Support\Value;
+use LynxCms\Media\Library\LibraryRows;
+use LynxCms\Media\Library\MediaAccess;
 use LynxCms\Media\MediaPaths;
 
 /**
  * What a media value may name when a page is saved: a file in the page's own folder (or the
- * folder of the page a draft belongs to), stored on the field's disk, with an extension the field
- * allows, and for an images field a picture. Its size, type and dimensions come from what the
+ * folder of the page a draft belongs to), or a library file or another page's file the actor may
+ * see (ADR-0163), stored on the field's disk, with an extension the field allows, and for an
+ * images field a picture. A file the page already holds is kept. Its size, type and dimensions come from what the
  * page stores for it, or for a file added in this save from the file itself, so a value can't claim
  * others and a save reads the disk only for files it adds. Superusers and the site's code are trusted with any value, as an
  * import without files keeps the names the source site gave them; outside a save (SavingPage has
@@ -59,10 +62,6 @@ final class StoredFileCheck
             return [];
         }
 
-        if (! in_array((int) strstr($file, '/', true), $folders, true)) {
-            return Value::string(__('lynx-media::validation.other_page'));
-        }
-
         if (! in_array(strtolower(pathinfo($file, PATHINFO_EXTENSION)), $extensions, true)) {
             return Value::string(__('lynx-media::validation.stored_type'));
         }
@@ -76,7 +75,34 @@ final class StoredFileCheck
             return array_intersect_key($stored, array_flip(['bytes', 'mime', 'width', 'height']));
         }
 
+        if (! in_array((int) strstr($file, '/', true), $folders, true)) {
+            return $this->shared($file, $private, $isImage);
+        }
+
         return $this->known[($private ? 'private:' : 'public:').$file] ??= $this->read($file, $private, $isImage);
+    }
+
+    /**
+     * A file outside the page's folder: a library file, or another page's, that the actor may see
+     * (ADR-0163). Its row vouches for its facts; private fields take only their page's own files.
+     *
+     * @return array<string, mixed>|string
+     */
+    private function shared(string $file, bool $private, bool $isImage): array|string
+    {
+        $row = $private ? null : app(LibraryRows::class)->findByPath($this->paths->diskName(false), $file);
+
+        if ($row === null || ! app(MediaAccess::class)->canSee($this->runner->actor(), $row)) {
+            return Value::string(__('lynx-media::validation.other_page'));
+        }
+
+        if ($isImage && ($row->width === null || $row->height === null)) {
+            return Value::string(__('lynx-media::validation.not_image'));
+        }
+
+        $facts = ['bytes' => Value::int($row->bytes), 'mime' => Value::string($row->mime)];
+
+        return $isImage ? $facts + ['width' => Value::int($row->width), 'height' => Value::int($row->height)] : $facts;
     }
 
     /**

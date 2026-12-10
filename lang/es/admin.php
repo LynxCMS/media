@@ -15,6 +15,8 @@ return [
     'drag_hint' => 'Arrastra para reordenar, o usa las flechas.',
     'focus' => 'Punto de enfoque',
     'focus_help' => 'Haz clic en lo que los recortes deben mantener a la vista.',
+    'focus_library' => 'Usa el punto de enfoque de la biblioteca. Haz clic en la imagen para fijar el de esta página.',
+    'focus_use_library' => 'Usar el punto de enfoque de la biblioteca',
     'alt' => 'Texto alternativo',
     'alt_language' => 'Texto alternativo (:language)',
     'alt_help' => 'Lo leen los lectores de pantalla y se muestra cuando la imagen no carga. Sin él, se usa la descripción.',
@@ -105,5 +107,14 @@ return [
         'alt_decorative' => 'Decorativa',
         'alt_none' => 'No es una imagen',
         'alt_unknown' => 'En la página',
+    ],
+    'picker' => [
+        'open' => 'Elegir de la biblioteca',
+        'title' => 'Elegir de la biblioteca',
+        'description' => 'Archivos que puedes ver y que este campo acepta. Selecciónalos y añádelos al campo.',
+        'select' => 'Seleccionar :file',
+        'none' => 'Aquí no hay archivos que este campo acepte.',
+        'limit' => '{1} Este campo acepta 1 archivo más.|[2,*] Este campo acepta :count archivos más.',
+        'add' => '{0} Añadir archivos|{1} Añadir 1 archivo|[2,*] Añadir :count archivos',
     ],
 ];

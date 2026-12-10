@@ -66,7 +66,8 @@ final readonly class LibraryUpload
             DB::afterCommit(fn () => app(LibraryThumbs::class)->make($id));
         }
 
-        $values = ['id' => $id, 'file' => $file] + $upload->values;
+        // The focus point is the row's (media.update); a value that uses the file sets its own.
+        $values = ['id' => $id, 'file' => $file] + array_diff_key($upload->values, ['focus' => true]);
         $context->changes->created('media', $file, "Store {$file} in the media library", $values);
 
         return $values;

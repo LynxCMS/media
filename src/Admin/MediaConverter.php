@@ -39,7 +39,8 @@ final readonly class MediaConverter implements FormConverter, PreparesDisplay
                 'height' => Value::int($values['height'] ?? 0),
                 'bytes' => Value::int($values['bytes'] ?? 0),
                 'mime' => Value::string($values['mime'] ?? ''),
-                'focus' => Value::map($values['focus'] ?? ['x' => 50, 'y' => 50, 'zoom' => 0]),
+                // Null until an editor sets one: a library file's own focus point applies (ADR-0162).
+                'focus' => is_array($values['focus'] ?? null) ? Value::map($values['focus']) : null,
                 'tags' => implode(', ', Value::strings($values['tags'] ?? [])),
                 'language' => Value::string($values['language'] ?? ''),
                 'alt' => $perLanguage($values['alt'] ?? []),
@@ -67,8 +68,10 @@ final readonly class MediaConverter implements FormConverter, PreparesDisplay
                 'height' => Value::int($item['height'] ?? 0),
                 'bytes' => Value::int($item['bytes'] ?? 0),
                 'mime' => Value::string($item['mime'] ?? ''),
-                'focus' => Value::map($item['focus'] ?? []),
-            ], fn (mixed $v): bool => ! in_array($v, [[], '', 0], true)) + array_filter([
+            ], fn (mixed $v): bool => ! in_array($v, [[], '', 0], true)) + [
+                // Always sent, so clearing it removes the stored one.
+                'focus' => Value::map($item['focus'] ?? []) === [] ? null : Value::map($item['focus']),
+            ] + array_filter([
                 'alt' => $texts($item['alt'] ?? []),
                 'description' => $texts($item['description'] ?? []),
             ]) + [
