@@ -53,12 +53,19 @@ final readonly class MediaUsageIndex
     private function syncChunk(array $pageIds): void
     {
         $uses = $this->scanner->scan($pageIds);
-        $public = array_values(array_filter($uses, fn (MediaUse $use): bool => ! $use->isPrivate));
+        $public = array_values(array_filter($uses, fn (MediaUse $use): bool => ! $use->isPrivate && $use->isMedia()));
         $private = array_values(array_diff(array_map(fn (MediaUse $use): string => $use->file, array_filter($uses, fn (MediaUse $use): bool => $use->isPrivate)), array_map(fn (MediaUse $use): string => $use->file, $public)));
+        // Documents belong to their page (ADR-0166): a row one got before stays only if the library
+        // itself holds the file.
+        $documents = array_values(array_unique(array_map(fn (MediaUse $use): string => $use->file, array_filter($uses, fn (MediaUse $use): bool => ! $use->isPrivate && ! $use->isMedia()))));
         $disk = $this->paths->diskName(false);
 
         foreach (array_chunk($private, self::CHUNK) as $files) {
             DB::table(MediaTables::MEDIA)->where('disk', $disk)->whereIn('path', $files)->delete();
+        }
+
+        foreach (array_chunk($documents, self::CHUNK) as $files) {
+            DB::table(MediaTables::MEDIA)->where('disk', $disk)->whereIn('path', $files)->whereNotNull('home_page_id')->delete();
         }
 
         $ids = $this->rowIds($public, $disk);

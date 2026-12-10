@@ -5,6 +5,7 @@ declare(strict_types=1);
 return [
     'page' => 'La página no existe.',
     'type' => 'Los archivos de tipo [:type] no se permiten aquí. Permitidos: :types.',
+    'not_media' => 'Este archivo no es una imagen, un vídeo ni un audio.',
     'too_large' => 'El archivo es más grande de lo que permite este campo.',
     'field' => 'La plantilla [:template] no tiene un campo de imágenes o archivos [:field].',
     'source' => 'Indica una url, o contenido en base64 con un nombre de archivo (filename).',

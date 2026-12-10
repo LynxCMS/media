@@ -5,6 +5,7 @@ declare(strict_types=1);
 return [
     'page' => 'The page does not exist.',
     'type' => 'Files of type [:type] are not allowed here. Allowed: :types.',
+    'not_media' => 'This is not an image, a video or an audio file.',
     'too_large' => 'The file is larger than this field allows.',
     'field' => 'Template [:template] has no images or files field [:field].',
     'source' => 'Give a url, or base64 content with a filename.',

@@ -60,7 +60,6 @@ return [
         'type_images' => 'Imagens',
         'type_video' => 'Vídeo',
         'type_audio' => 'Áudio',
-        'type_documents' => 'Documentos',
         'unused' => 'Sem uso',
         'missing_alt' => 'Sem texto alternativo',
         'view' => 'Vista',

@@ -22,6 +22,7 @@ use LynxCms\Media\Fields\ImagesType;
 use LynxCms\Media\Fields\MediaFieldType;
 use LynxCms\Media\Images\ImageLimits;
 use LynxCms\Media\Library\LibraryFallback;
+use LynxCms\Media\Library\LibraryTypes;
 
 /**
  * An images or files field in the page editor (ADR-0046): drop or pick files, which media.store
@@ -195,7 +196,8 @@ final class MediaField extends Component
             'allowedTags' => Value::strings($settings['tags'] ?? []),
             'subfields' => $type instanceof MediaFieldType ? $type->subfields($settings, null) : [],
             // Choose from library (ADR-0162): public fields only, as library files are public.
-            'canChoose' => $canUpload && ! MediaFieldType::isPrivate($settings),
+            // The library holds media only (ADR-0166): a field of documents has nothing to choose.
+            'canChoose' => $canUpload && ! MediaFieldType::isPrivate($settings) && $type instanceof MediaFieldType && array_any($type->extensions($settings), LibraryTypes::isMediaExtension(...)),
             'library' => MediaFieldType::isPrivate($settings) ? [] : $this->libraryDetails(),
             'pickerRemaining' => $this->picking === null ? 0 : ($this->room($max, $this->picking === 'shared' || $this->language === '' ? null : $this->language) ?? 0),
             'field' => $definition,

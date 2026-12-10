@@ -20,7 +20,7 @@ use LynxCms\Media\MediaTables;
  */
 final readonly class LibraryQuery
 {
-    /** MIME prefixes of the screen's types besides documents. */
+    /** MIME prefixes of the screen's types. */
     private const array MIME_PREFIXES = ['images' => 'image/', 'video' => 'video/', 'audio' => 'audio/'];
 
     public function __construct(private Authorizer $authorizer) {}
@@ -91,14 +91,9 @@ final readonly class LibraryQuery
                 ->where(fn (Builder $text) => $text->whereLike('alt', $like)->orWhereLike('description', $like))));
     }
 
+    /** One type, or every library file: rows a document got before ADR-0166 stay out of sight. */
     private function type(Builder $query, string $type): void
     {
-        if (isset(self::MIME_PREFIXES[$type])) {
-            $query->whereLike('mime', self::MIME_PREFIXES[$type].'%');
-        } elseif ($type === 'documents') {
-            foreach (self::MIME_PREFIXES as $prefix) {
-                $query->whereNotLike('mime', $prefix.'%');
-            }
-        }
+        isset(self::MIME_PREFIXES[$type]) ? $query->whereLike('mime', self::MIME_PREFIXES[$type].'%') : LibraryTypes::whereMedia($query);
     }
 }

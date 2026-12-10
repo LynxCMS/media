@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use LynxCms\Media\Library\LibraryTypes;
+
 return [
 
     /*
@@ -66,10 +68,13 @@ return [
     'prune_after_hours' => 24,
 
     /*
-    | Files uploaded to the media library itself (ADR-0161) follow an images field's defaults when
-    | their extension is an image's, else a files field's. max_kb is the largest file accepted.
+    | The media library holds images, video and audio (ADR-0166). Images uploaded to it follow an
+    | images field's defaults; video and audio need an extension listed in extensions (space
+    | separated). Documents and types a browser runs, such as html or svg, are never taken.
+    | max_kb is the largest file accepted; raise it for video.
     */
     'library' => [
         'max_kb' => (int) env('LYNX_MEDIA_LIBRARY_MAX_KB', 10240),
+        'extensions' => env('LYNX_MEDIA_LIBRARY_EXTENSIONS', LibraryTypes::DEFAULT_EXTENSIONS),
     ],
 ];

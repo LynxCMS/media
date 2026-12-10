@@ -17,14 +17,13 @@ use LynxCms\Core\Support\Value;
 use LynxCms\Media\Actions\StoreMedia;
 use LynxCms\Media\Admin\LibraryFile;
 use LynxCms\Media\Admin\Livewire\Concerns\ManagesFolders;
-use LynxCms\Media\Fields\FilesType;
-use LynxCms\Media\Fields\ImagesType;
 use LynxCms\Media\Images\ImageLimits;
 use LynxCms\Media\Library\AltTexts;
 use LynxCms\Media\Library\LibraryFilter;
 use LynxCms\Media\Library\LibraryFolders;
 use LynxCms\Media\Library\LibraryPages;
 use LynxCms\Media\Library\LibraryQuery;
+use LynxCms\Media\Library\LibraryTypes;
 use stdClass;
 
 /**
@@ -197,7 +196,7 @@ final class MediaLibrary extends Component
 
     private function accept(): string
     {
-        $extensions = array_unique([...app(ImagesType::class)->extensions([]), ...app(FilesType::class)->extensions([])]);
+        $extensions = app(LibraryTypes::class)->extensions();
 
         return implode(',', array_map(fn (string $extension): string => '.'.$extension, $extensions));
     }

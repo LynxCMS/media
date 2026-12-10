@@ -14,8 +14,8 @@ namespace LynxCms\Media\Library;
  */
 final readonly class LibraryFilter
 {
-    /** Types the screen filters by; "documents" is every file of none of the others. */
-    public const array TYPES = ['images', 'video', 'audio', 'documents'];
+    /** Types the screen filters by: the library holds no documents (ADR-0166). */
+    public const array TYPES = ['images', 'video', 'audio'];
 
     /**
      * @param  list<string>  $extensions  lower case; none for every file

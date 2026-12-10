@@ -10,9 +10,6 @@ use Illuminate\Validation\ValidationException;
 use LynxCms\Core\Actions\Runner\ActionContext;
 use LynxCms\Core\Actions\Runner\Input;
 use LynxCms\Core\Support\Value;
-use LynxCms\Media\Fields\FilesType;
-use LynxCms\Media\Fields\ImagesType;
-use LynxCms\Media\Fields\MediaFieldType;
 use LynxCms\Media\MediaPaths;
 use LynxCms\Media\MediaTables;
 use LynxCms\Media\Uploads\UploadReader;
@@ -20,8 +17,9 @@ use LynxCms\Media\Uploads\UploadReader;
 /**
  * media.store without a page (ADR-0161): a file for the media library, stored at
  * {root}/library/{row id}/{name} on the public disk, with its row. An image follows an images
- * field's defaults, anything else a files field's; lynx-media.library.max_kb caps both. An
- * image's thumbnail is made once the row is saved (LibraryThumbs).
+ * field's defaults, anything else the library's own extensions (LibraryTypes);
+ * lynx-media.library.max_kb caps both. An image's thumbnail is made once the row is saved
+ * (LibraryThumbs).
  *
  * @internal
  */
@@ -36,9 +34,16 @@ final readonly class LibraryUpload
     {
         $context->authorize('media.upload');
         $folderId = $this->folder($input);
-        $type = $this->type($this->name($input));
-        $settings = ['max_kb' => Value::int(config('lynx-media.library.max_kb'), UploadReader::DEFAULT_MAX_KB)];
+        $types = app(LibraryTypes::class);
+        $type = $types->typeOf($this->name($input));
+        $settings = ['max_kb' => Value::int(config('lynx-media.library.max_kb'), UploadReader::DEFAULT_MAX_KB)] + $types->settingsFor($type);
         $upload = $this->uploads->read($input, $type, $settings);
+
+        // The content decides, so a document named like a video stays out (ADR-0166).
+        if (! LibraryTypes::isMedia(Value::string($upload->values['mime'] ?? ''))) {
+            throw ValidationException::withMessages(['file' => Value::string(__('lynx-media::validation.not_media'))]);
+        }
+
         $now = now();
         $disk = $this->paths->diskName(false);
         $id = (int) DB::table(MediaTables::MEDIA)->insertGetId([
@@ -93,14 +98,5 @@ final readonly class LibraryUpload
         $name = Value::string($input->get('filename'));
 
         return $name !== '' ? $name : basename(Value::string(parse_url(Value::string($input->get('url')), PHP_URL_PATH)));
-    }
-
-    /** An images field's rules for an image's extension, a files field's for the rest. */
-    private function type(string $name): MediaFieldType
-    {
-        $images = app(ImagesType::class);
-        $extension = strtolower(pathinfo($name, PATHINFO_EXTENSION));
-
-        return in_array($extension, $images->extensions([]), true) ? $images : app(FilesType::class);
     }
 }
