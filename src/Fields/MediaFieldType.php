@@ -20,6 +20,7 @@ use LynxCms\Core\Models\Field;
 use LynxCms\Core\Support\Value;
 use LynxCms\Media\Library\LibraryFallback;
 use LynxCms\Media\MediaPaths;
+use LynxCms\Media\Uploads\StoredName;
 use LynxCms\Media\Values\MediaLanguages;
 use LynxCms\Media\Values\MediaList;
 use LynxCms\Media\Values\Pagefile;
@@ -133,6 +134,7 @@ abstract class MediaFieldType extends ItemFieldType implements HasItemProperties
             'depth' => 0,
             'values' => array_filter(array_replace([
                 'file' => $file,
+                'name' => StoredName::shown(Value::string($values['name'] ?? '')),
                 'bytes' => Value::int($values['bytes'] ?? 0),
                 'mime' => Value::string($values['mime'] ?? ''),
                 'tags' => MediaItemChecks::tags($values['tags'] ?? [], $settings, "{$index}.tags", $errors),

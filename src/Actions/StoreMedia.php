@@ -6,7 +6,6 @@ namespace LynxCms\Media\Actions;
 
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use LynxCms\Core\Actions\Action;
 use LynxCms\Core\Actions\Runner\ActionContext;
@@ -21,6 +20,7 @@ use LynxCms\Core\Templates\TemplateField;
 use LynxCms\Media\Fields\MediaFieldType;
 use LynxCms\Media\Library\LibraryUpload;
 use LynxCms\Media\MediaPaths;
+use LynxCms\Media\Uploads\StoredName;
 use LynxCms\Media\Uploads\UploadReader;
 
 /**
@@ -35,12 +35,8 @@ use LynxCms\Media\Uploads\UploadReader;
  */
 final class StoreMedia extends Action
 {
-    /**
-     * Random characters at the end of a stored name. A public field's files are on the web
-     * server's disk, served without asking Lynx, so the name is what keeps an unpublished page's
-     * files from being guessed: 16 of [a-z0-9] is about 82 bits.
-     */
-    public const int SUFFIX_LENGTH = 16;
+    /** Random characters at the end of a stored name (StoredName). */
+    public const int SUFFIX_LENGTH = StoredName::SUFFIX_LENGTH;
 
     public function __construct(private readonly MediaPaths $paths, private readonly UploadReader $uploads, private readonly LibraryUpload $library) {}
 
@@ -87,7 +83,7 @@ final class StoreMedia extends Action
     }
 
     /**
-     * @return array<string, mixed> the entry's values: file, bytes, mime (and width, height for
+     * @return array<string, mixed> the entry's values: file, name (as uploaded), bytes, mime (and width, height for
      *                              images); for a library file also its row's id
      */
     public function handle(Input $input, ActionContext $context): array
@@ -104,8 +100,8 @@ final class StoreMedia extends Action
         assert($type instanceof MediaFieldType);
         $settings = $field->config();
         $upload = $this->uploads->read($input, $type, $settings);
-        $file = $page->id.'/'.Str::slug(pathinfo($upload->name, PATHINFO_FILENAME)).'-'.Str::lower(Str::random(self::SUFFIX_LENGTH)).'.'.$upload->extension;
-        $values = ['file' => $file] + $upload->values + $this->language($input);
+        $file = StoredName::in((string) $page->id, $upload->name, $upload->extension);
+        $values = ['file' => $file, 'name' => StoredName::shown($upload->name)] + $upload->values + $this->language($input);
 
         if (! $context->dryRun) {
             $path = $this->paths->path($file);

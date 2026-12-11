@@ -13,7 +13,7 @@
             @if ($isImages)
                 <div @class(['relative aspect-[4/3] bg-muted', 'cursor-grab active:cursor-grabbing' => ! $disabled]) @unless ($disabled) wire:sort:handle title="{{ __('lynx-media::admin.drag') }}" @endunless>
                     <img src="{{ $url }}" alt="" class="size-full object-cover" style="object-position: {{ ($item['focus'] ?? $library[$item['file']]['focus'] ?? [])['x'] ?? 50 }}% {{ ($item['focus'] ?? $library[$item['file']]['focus'] ?? [])['y'] ?? 50 }}%" loading="lazy">
-                    @php($name = basename((string) $item['file']))
+                    @php($name = (string) $item['name'])
                     <button type="button" wire:sort:ignore data-media-zoom
                             class="bg-background/85 text-foreground hover:bg-background focus-visible:ring-ring absolute top-1.5 right-1.5 grid size-7 place-items-center rounded-md shadow-sm focus-visible:ring-2 focus-visible:outline-none"
                             x-on:click="zoom = { url: {{ Js::from($url) }}, name: {{ Js::from($name) }} }; $dispatch('open-dialog-{{ $zoomDialog }}')"
@@ -27,7 +27,7 @@
                 </div>
             @endif
             <div class="grid gap-1 p-2 text-xs">
-                <span class="truncate font-medium" title="{{ basename((string) $item['file']) }}">{{ basename((string) $item['file']) }}</span>
+                <span class="truncate font-medium" title="{{ (string) $item['name'] }}">{{ (string) $item['name'] }}</span>
                 <span class="text-muted-foreground">{{ $isImages ? ($item['width'] ?? 0).' × '.($item['height'] ?? 0).' · ' : '' }}{{ \LynxCms\Core\Support\LocalizedNumber::fileSize((int) ($item['bytes'] ?? 0)) }}</span>
                 @unless ($disabled)
                     <span class="flex flex-wrap gap-2">
@@ -36,8 +36,8 @@
                         <button type="button" class="text-destructive underline-offset-4 hover:underline" wire:click="remove({{ $index }})">{{ __('lynx-media::admin.remove') }}</button>
                         @if (count($shown) > 1)
                             <span class="ms-auto flex gap-1">
-                                <button type="button" class="text-muted-foreground hover:text-foreground disabled:opacity-30" wire:click="move({{ $index }}, -1)" @disabled($loop->first) aria-label="{{ __('lynx-media::admin.move_earlier', ['file' => basename((string) $item['file'])]) }}"><x-lucide-arrow-left class="size-3.5" aria-hidden="true" /></button>
-                                <button type="button" class="text-muted-foreground hover:text-foreground disabled:opacity-30" wire:click="move({{ $index }}, 1)" @disabled($loop->last) aria-label="{{ __('lynx-media::admin.move_later', ['file' => basename((string) $item['file'])]) }}"><x-lucide-arrow-right class="size-3.5" aria-hidden="true" /></button>
+                                <button type="button" class="text-muted-foreground hover:text-foreground disabled:opacity-30" wire:click="move({{ $index }}, -1)" @disabled($loop->first) aria-label="{{ __('lynx-media::admin.move_earlier', ['file' => (string) $item['name']]) }}"><x-lucide-arrow-left class="size-3.5" aria-hidden="true" /></button>
+                                <button type="button" class="text-muted-foreground hover:text-foreground disabled:opacity-30" wire:click="move({{ $index }}, 1)" @disabled($loop->last) aria-label="{{ __('lynx-media::admin.move_later', ['file' => (string) $item['name']]) }}"><x-lucide-arrow-right class="size-3.5" aria-hidden="true" /></button>
                             </span>
                         @endif
                     </span>

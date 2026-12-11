@@ -147,7 +147,7 @@ final readonly class MediaUsageIndex
         return [
             'disk' => $disk,
             'path' => $file,
-            'name' => basename($file),
+            'name' => Value::string($facts['name'] ?? '') ?: basename($file),
             'mime' => mb_substr(Value::string($facts['mime'] ?? ''), 0, 128),
             'bytes' => Value::int($facts['bytes'] ?? 0),
             'width' => isset($facts['width']) ? Value::int($facts['width']) : null,

@@ -12,6 +12,7 @@ use LynxCms\Core\Actions\Runner\Input;
 use LynxCms\Core\Support\Value;
 use LynxCms\Media\MediaPaths;
 use LynxCms\Media\MediaTables;
+use LynxCms\Media\Uploads\StoredName;
 use LynxCms\Media\Uploads\UploadReader;
 
 /**
@@ -49,7 +50,7 @@ final readonly class LibraryUpload
         $id = (int) DB::table(MediaTables::MEDIA)->insertGetId([
             'disk' => $disk,
             'path' => 'library/pending-'.Str::uuid(),
-            'name' => basename($upload->name),
+            'name' => StoredName::shown($upload->name),
             'mime' => mb_substr(Value::string($upload->values['mime'] ?? ''), 0, 128),
             'bytes' => Value::int($upload->values['bytes'] ?? 0),
             'width' => isset($upload->values['width']) ? Value::int($upload->values['width']) : null,
@@ -60,7 +61,7 @@ final readonly class LibraryUpload
             'created_at' => $now,
             'updated_at' => $now,
         ]);
-        $file = "library/{$id}/".(Str::slug(pathinfo($upload->name, PATHINFO_FILENAME)) ?: 'file').'.'.$upload->extension;
+        $file = StoredName::in("library/{$id}", $upload->name, $upload->extension);
         DB::table(MediaTables::MEDIA)->where('id', $id)->update(['path' => $file]);
 
         if (! $context->dryRun) {

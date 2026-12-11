@@ -1,7 +1,7 @@
 {{-- A file's details, in place of its card while it is edited: focus point, alt text, decorative switch and description per language, language, tags, and the fields its media field lists. --}}
 <div class="bg-card grid gap-4 rounded-md border p-4 sm:grid-cols-2" data-media-details="{{ $item['key'] }}">
     <div class="flex items-center justify-between gap-3 sm:col-span-2">
-        <span class="truncate text-sm font-medium" title="{{ basename((string) $item['file']) }}">{{ basename((string) $item['file']) }}</span>
+        <span class="truncate text-sm font-medium" title="{{ (string) $item['name'] }}">{{ (string) $item['name'] }}</span>
         <x-lynx-admin::ui.button variant="outline" size="xs" type="button" wire:click="$set('editing', null)">{{ __('lynx-media::admin.close') }}</x-lynx-admin::ui.button>
     </div>
     @if ($isImages)

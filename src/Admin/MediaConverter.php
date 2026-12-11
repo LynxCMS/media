@@ -35,6 +35,7 @@ final readonly class MediaConverter implements FormConverter, PreparesDisplay
                 'key' => Value::string($item['key'] ?? ''),
                 'enabled' => (bool) ($item['enabled'] ?? true),
                 'file' => Value::string($values['file'] ?? ''),
+                'name' => Value::string($values['name'] ?? '') ?: basename(Value::string($values['file'] ?? '')),
                 'width' => Value::int($values['width'] ?? 0),
                 'height' => Value::int($values['height'] ?? 0),
                 'bytes' => Value::int($values['bytes'] ?? 0),
@@ -65,6 +66,7 @@ final readonly class MediaConverter implements FormConverter, PreparesDisplay
             $item = Value::array($item);
             $values = array_filter([
                 'file' => Value::string($item['file'] ?? ''),
+                'name' => Value::string($item['name'] ?? ''),
                 'width' => Value::int($item['width'] ?? 0),
                 'height' => Value::int($item['height'] ?? 0),
                 'bytes' => Value::int($item['bytes'] ?? 0),

@@ -39,6 +39,7 @@ final readonly class LibraryChoice
             if ($row !== null && $this->access->canSee($actor, $row) && $this->takes($row, $type, $settings)) {
                 $entries[] = array_filter([
                     'file' => Value::string($row->path),
+                    'name' => Value::string($row->name),
                     'bytes' => Value::int($row->bytes),
                     'mime' => Value::string($row->mime),
                     'width' => $type instanceof ImagesType ? Value::int($row->width) : null,

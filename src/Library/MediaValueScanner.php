@@ -109,7 +109,7 @@ final readonly class MediaValueScanner
 
         $language = Value::string($values['language'] ?? '');
         $languageId = $language === '' ? null : $this->languages->find($language)?->id;
-        $facts = array_intersect_key($values, array_flip(['bytes', 'mime', 'width', 'height']));
+        $facts = array_intersect_key($values, array_flip(['name', 'bytes', 'mime', 'width', 'height']));
         $uses[] = new MediaUse($context->pageId, $file, (int) $context->field->id, $key, $languageId, $isPrivate, $facts);
     }
 

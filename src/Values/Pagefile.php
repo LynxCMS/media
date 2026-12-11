@@ -60,9 +60,10 @@ class Pagefile implements Stringable
         return (bool) ($this->values['private'] ?? false);
     }
 
+    /** The name the file was uploaded with, or its stored name for a file saved before Lynx kept it. */
     public function name(): string
     {
-        return basename($this->file());
+        return Value::string($this->values['name'] ?? '') ?: basename($this->file());
     }
 
     public function extension(): string
