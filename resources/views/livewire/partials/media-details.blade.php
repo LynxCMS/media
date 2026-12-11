@@ -65,7 +65,7 @@
     <div class="grid grid-cols-12 gap-3 sm:col-span-2">
         <div class="col-span-12">
             @include('lynx-media::livewire.partials.media-texts', ['name' => 'description', 'placeholders' => $library[$item['file']]['description'] ?? [], 'rows' => 2, 'label' => __('lynx-media::admin.description'), 'labelKey' => 'lynx-media::admin.description_language'])
-            @includeWhen($isAudio, 'lynx-media::livewire.partials.media-texts', ['name' => 'transcript', 'placeholders' => [], 'rows' => 8, 'label' => __('lynx-media::admin.audio.transcript'), 'labelKey' => 'lynx-media::admin.audio.transcript_language', 'help' => __('lynx-media::admin.audio.transcript_help')])
+            @includeWhen($isAudio, 'lynx-media::livewire.partials.media-texts', ['name' => 'transcript', 'placeholders' => $library[$item['file']]['transcript'] ?? [], 'rows' => 8, 'label' => __('lynx-media::admin.audio.transcript'), 'labelKey' => 'lynx-media::admin.audio.transcript_language', 'help' => __('lynx-media::admin.audio.transcript_help')])
         </div>
         @foreach ($subfields as $subfield)
             <x-lynx-admin::editor.subfield :field="$this->field" :index="$index" :subfield="$subfield"

@@ -40,7 +40,7 @@ final readonly class LibraryQuery
         $this->type($query, $filter->type);
 
         if ($filter->isUnused) {
-            $query->whereNotExists(fn (Builder $usages) => $usages->selectRaw('1')->from(MediaTables::USAGES)->whereColumn(MediaTables::USAGES.'.media_id', MediaTables::MEDIA.'.id'));
+            $query->where(fn (Builder $unused): Builder => UnusedSince::whereUnused($unused));
         }
 
         if ($filter->isMissingAlt) {

@@ -27,6 +27,9 @@
                 <div @class(['relative aspect-[4/3] bg-muted', 'cursor-grab active:cursor-grabbing' => ! $disabled]) @unless ($disabled) wire:sort:handle title="{{ __('lynx-media::admin.drag') }}" @endunless>
                     @if (($item['poster'] ?? '') !== '')
                         <img src="{{ app(\LynxCms\Media\MediaPaths::class)->url((string) $item['poster']) }}" alt="" class="size-full object-cover" loading="lazy">
+                    @elseif (($library[$item['file']]['poster'] ?? null) !== null)
+                        {{-- The library file's poster, which the page shows while it has none of its own (ADR-0167). --}}
+                        <img src="{{ $library[$item['file']]['poster'] }}" alt="" class="size-full object-cover" loading="lazy" data-media-library-poster>
                     @else
                         <video src="{{ $url }}#t=0.1" preload="metadata" muted playsinline class="pointer-events-none size-full object-cover" aria-hidden="true" data-media-first-frame></video>
                     @endif
@@ -56,10 +59,10 @@
             <div class="grid gap-1 p-2 text-xs">
                 <span class="truncate font-medium" title="{{ (string) $item['name'] }}">{{ (string) $item['name'] }}</span>
                 <span class="text-muted-foreground">{{ $isImages ? ($item['width'] ?? 0).' × '.($item['height'] ?? 0).' · ' : '' }}{{ \LynxCms\Core\Support\LocalizedNumber::fileSize((int) ($item['bytes'] ?? 0)) }}</span>
-                @if ($isAudio && array_filter((array) ($item['transcript'] ?? [])) === [])
+                @if ($isAudio && array_filter((array) ($item['transcript'] ?? [])) === [] && array_filter($library[$item['file']]['transcript'] ?? []) === [])
                     <span class="text-destructive flex items-center gap-1" data-media-no-transcript><x-lucide-file-x class="size-3.5" aria-hidden="true" />{{ __('lynx-media::admin.audio.no_transcript') }}</span>
                 @endif
-                @if ($isVideos && array_filter((array) ($item['captions'] ?? [])) === [])
+                @if ($isVideos && array_filter((array) ($item['captions'] ?? [])) === [] && ($library[$item['file']]['captions'] ?? []) === [])
                     <span class="text-destructive flex items-center gap-1" data-media-no-captions><x-lucide-captions-off class="size-3.5" aria-hidden="true" />{{ __('lynx-media::admin.video.no_captions') }}</span>
                 @endif
                 @unless ($disabled)

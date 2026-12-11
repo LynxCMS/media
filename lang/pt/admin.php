@@ -58,6 +58,8 @@ return [
         ],
     ],
     'library' => [
+        'av_help' => 'Usados pelas páginas que não têm imagem de capa ou legendas próprias para este vídeo.',
+        'transcript_help' => 'Usada pelas páginas que não têm transcrição própria nesta língua.',
         'alt_blank' => 'Texto alternativo em branco',
         'details_tab' => 'Detalhes',
         'new_tab' => 'abre num novo separador',
@@ -131,6 +133,8 @@ return [
         'transcript_language' => 'Transcrição em :language',
     ],
     'video' => [
+        'library_captions' => 'Da biblioteca: :file',
+        'library_poster' => 'A imagem de capa do ficheiro da biblioteca. Escolha outra para a substituir nesta página.',
         'poster' => 'Imagem de capa',
         'poster_help' => 'Mostrada antes de o vídeo começar. Escolha uma imagem da biblioteca multimédia.',
         'choose_poster' => 'Escolher imagem de capa',

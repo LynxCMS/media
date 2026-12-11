@@ -8,6 +8,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\On;
 use Livewire\Component;
+use Livewire\WithFileUploads;
 use LynxCms\Admin\AdminAccess;
 use LynxCms\Admin\Editor\FieldAddress;
 use LynxCms\Admin\Editor\LocalizedForm;
@@ -17,6 +18,7 @@ use LynxCms\Core\Support\Value;
 use LynxCms\Media\Actions\DeleteMedia;
 use LynxCms\Media\Actions\UpdateMedia;
 use LynxCms\Media\Admin\LibraryFile;
+use LynxCms\Media\Admin\Livewire\Concerns\EditsLibraryAv;
 use LynxCms\Media\Admin\UsedIn;
 use LynxCms\Media\Library\LibraryFolders;
 use LynxCms\Media\Library\LibraryRows;
@@ -33,7 +35,9 @@ use stdClass;
  */
 final class MediaDetails extends Component
 {
+    use EditsLibraryAv;
     use Notifies;
+    use WithFileUploads;
 
     public const string CONFIRM_WORD = 'DELETE';
 
@@ -44,6 +48,9 @@ final class MediaDetails extends Component
 
     /** @var array<string, string> description by language code */
     public array $description = [];
+
+    /** @var array<string, string> an audio file's transcript by language code (ADR-0167) */
+    public array $transcript = [];
 
     public string $tags = '';
 
@@ -69,7 +76,7 @@ final class MediaDetails extends Component
     public function open(int $id): void
     {
         $this->resetErrorBag();
-        $this->reset('alt', 'description', 'tags', 'isDecorative', 'focus', 'folder', 'confirmation');
+        $this->reset('alt', 'description', 'transcript', 'tags', 'isDecorative', 'focus', 'folder', 'confirmation', 'captionUploads');
         $row = $this->visibleRow($id);
         $this->mediaId = $row === null ? null : $id;
 
@@ -98,6 +105,7 @@ final class MediaDetails extends Component
 
         if ($row->home_page_id === null) {
             $input += ['alt' => $this->alt, 'description' => $this->description, 'tags' => $this->tags, 'decorative' => $this->isDecorative, 'focus' => $this->focus];
+            $input += str_starts_with(Value::string($row->mime), 'audio/') ? ['transcript' => $this->transcript] : [];
         }
 
         try {
@@ -149,6 +157,7 @@ final class MediaDetails extends Component
 
         return view('lynx-media::livewire.media-details-dialog', [
             'file' => $row === null ? null : LibraryFile::fromRow($row),
+            'av' => $row === null || $row->home_page_id !== null || ! str_starts_with(Value::string($row->mime), 'video/') ? null : $this->avDetails(Value::string($row->path)),
             'usedIn' => $row === null ? ['pages' => [], 'hidden' => 0] : app(UsedIn::class)->of($access->actor(), Value::int($row->id)),
             'pageUrl' => $row?->home_page_id === null ? null : FieldAddress::url(Value::int($row->home_page_id), $this->homeField(Value::int($row->id))),
             'languages' => LocalizedForm::languages(),
@@ -180,6 +189,7 @@ final class MediaDetails extends Component
             if ($code !== null) {
                 $this->alt[$code] = $text['alt'];
                 $this->description[$code] = $text['description'];
+                $this->transcript[$code] = $text['transcript'];
             }
         }
     }

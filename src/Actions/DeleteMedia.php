@@ -72,11 +72,13 @@ final class DeleteMedia extends Action
 
         $pages = $this->usedOn(Value::int($row->id), $context, (bool) $input->get('confirm_used', false));
         $path = Value::string($row->path);
+        // A library video's captions files go with it (ADR-0167); their rows go by cascade.
+        $captions = Value::strings(DB::table(MediaTables::TEXTS)->where('media_id', $row->id)->whereNotNull('captions')->pluck('captions')->all());
         DB::table(MediaTables::MEDIA)->where('id', $row->id)->delete();
 
         if (! $context->dryRun) {
             $disk = $this->paths->disk(false);
-            DB::afterCommit(fn () => $disk->delete([$this->paths->path($path), ...$this->paths->variations($disk, $path)]));
+            DB::afterCommit(fn () => $disk->delete([$this->paths->path($path), ...$this->paths->variations($disk, $path), ...array_map($this->paths->path(...), $captions)]));
         }
 
         $context->changes->deleted('media', $path, "Delete {$path} from the media library", ['pages' => $pages]);

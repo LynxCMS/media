@@ -12,6 +12,7 @@ use LynxCms\Insights\InsightPeriod;
 use LynxCms\Insights\InsightSource;
 use LynxCms\Insights\InsightText;
 use LynxCms\Media\Library\LibraryTypes;
+use LynxCms\Media\Library\UnusedSince;
 use LynxCms\Media\MediaTables;
 
 /**
@@ -70,7 +71,7 @@ final readonly class UnusedMedia implements InsightSource
         $cutoff = now()->subDays(self::DAYS);
 
         return LibraryTypes::whereMedia(DB::table(MediaTables::MEDIA))
-            ->whereNotExists(fn (Builder $usages) => $usages->selectRaw('1')->from(MediaTables::USAGES)->whereColumn(MediaTables::USAGES.'.media_id', MediaTables::MEDIA.'.id'))
+            ->where(fn (Builder $unused): Builder => UnusedSince::whereUnused($unused))
             ->where(fn (Builder $since) => $since->where('unused_since', '<', $cutoff)
                 ->orWhere(fn (Builder $never) => $never->whereNull('unused_since')->where('created_at', '<', $cutoff)));
     }

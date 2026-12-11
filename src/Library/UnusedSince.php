@@ -27,6 +27,16 @@ final class UnusedSince
     private const int CHUNK = 500;
 
     /**
+     * Files no page uses, and no library video has as its poster (ADR-0167): a poster is used
+     * wherever its video is.
+     */
+    public static function whereUnused(Builder $query): Builder
+    {
+        return $query->whereNotExists(fn (Builder $usages) => $usages->selectRaw('1')->from(MediaTables::USAGES)->whereColumn(MediaTables::USAGES.'.media_id', MediaTables::MEDIA.'.id'))
+            ->whereNotExists(fn (Builder $videos) => $videos->selectRaw('1')->from(MediaTables::MEDIA.' as videos')->whereColumn('videos.poster_id', MediaTables::MEDIA.'.id'));
+    }
+
+    /**
      * @param  list<int>  $released  files that lost a usage
      * @param  list<int>  $used  files pages use now
      */
@@ -38,7 +48,7 @@ final class UnusedSince
 
         foreach (array_chunk(array_values(array_diff($released, $used)), self::CHUNK) as $chunk) {
             DB::table(MediaTables::MEDIA)->whereIn('id', $chunk)->whereNull('unused_since')
-                ->whereNotExists(fn (Builder $usages) => $usages->selectRaw('1')->from(MediaTables::USAGES)->whereColumn(MediaTables::USAGES.'.media_id', MediaTables::MEDIA.'.id'))
+                ->where(fn (Builder $unused): Builder => self::whereUnused($unused))
                 ->update(['unused_since' => now()]);
         }
     }

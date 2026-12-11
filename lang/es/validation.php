@@ -36,6 +36,8 @@ return [
     'language' => 'Este sitio no tiene el idioma [:language].',
     'reserved_field' => 'El campo [:field] tiene el nombre de un valor que todos los archivos guardan. Elija otro campo.',
     'library' => [
+        'not_audio' => 'Solo un archivo de audio tiene transcripción.',
+        'not_video' => 'Solo un vídeo tiene imagen de portada y subtítulos.',
         'folder' => 'La carpeta de la biblioteca no existe.',
         'file' => 'La biblioteca no tiene ese archivo.',
         'page_file' => 'Este archivo pertenece a una página. Cambia sus detalles en esa página. Aquí solo puedes moverlo a otra carpeta.',

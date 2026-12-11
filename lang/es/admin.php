@@ -58,6 +58,8 @@ return [
         ],
     ],
     'library' => [
+        'av_help' => 'Los usan las páginas que no tienen imagen de portada ni subtítulos propios para este vídeo.',
+        'transcript_help' => 'La usan las páginas que no tienen transcripción propia en este idioma.',
         'alt_blank' => 'Texto alternativo vacío',
         'details_tab' => 'Detalles',
         'new_tab' => 'se abre en una pestaña nueva',
@@ -131,6 +133,8 @@ return [
         'transcript_language' => 'Transcripción en :language',
     ],
     'video' => [
+        'library_captions' => 'De la biblioteca: :file',
+        'library_poster' => 'La imagen de portada del archivo de la biblioteca. Elija otra para sustituirla en esta página.',
         'poster' => 'Imagen de portada',
         'poster_help' => 'Se muestra antes de que empiece el vídeo. Elija una imagen de la biblioteca de medios.',
         'choose_poster' => 'Elegir imagen de portada',

@@ -58,6 +58,8 @@ return [
         ],
     ],
     'library' => [
+        'av_help' => 'Used by pages that have no poster or captions of their own for this video.',
+        'transcript_help' => 'Used by pages that have no transcript of their own in this language.',
         'alt_blank' => 'Alt text is blank',
         'details_tab' => 'Details',
         'new_tab' => 'opens in a new tab',
@@ -131,6 +133,8 @@ return [
         'transcript_language' => 'Transcript in :language',
     ],
     'video' => [
+        'library_captions' => 'From the library: :file',
+        'library_poster' => 'The library file\'s poster. Choose one to replace it on this page.',
         'poster' => 'Poster',
         'poster_help' => 'Shown before the video plays. Choose an image from the media library.',
         'choose_poster' => 'Choose poster',

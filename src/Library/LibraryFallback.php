@@ -13,13 +13,17 @@ use stdClass;
 
 /**
  * The details a page reads from a library file's row when its own value leaves them out
- * (ADR-0162): alt text and description per language, tags, focus point and decorative. The rows
+ * (ADR-0162): alt text and description per language, tags, focus point and decorative; a video's
+ * poster and captions per language, an audio file's transcript per language (ADR-0167). The rows
  * of a field's files are read together and kept for the request; a change to a row forgets them.
  *
  * @internal
  */
 final class LibraryFallback
 {
+    /** Texts per language a library file's row keeps (lynx_media_texts); captions hold a file's path. */
+    private const array TEXTS = ['alt', 'description', 'captions', 'transcript'];
+
     /** @var array<string, array<string, mixed>> file => its row's details, [] for a page file */
     private array $known = [];
 
@@ -40,10 +44,11 @@ final class LibraryFallback
 
         $this->known += array_fill_keys($missing, []);
         $rows = DB::table(MediaTables::MEDIA)->where('disk', $this->paths->diskName(false))->whereIn('path', $missing)
-            ->whereNull('home_page_id')->get(['id', 'path', 'tags', 'focus', 'is_decorative'])->keyBy('id');
+            ->whereNull('home_page_id')->get(['id', 'path', 'tags', 'focus', 'is_decorative', 'poster_id'])->keyBy('id');
+        $posters = $this->posters($rows->pluck('poster_id')->filter()->all());
 
         foreach ($rows as $row) {
-            $this->known[Value::string($row->path)] = $this->rowDetails($row);
+            $this->known[Value::string($row->path)] = $this->rowDetails($row) + ['poster' => $posters[Value::int($row->poster_id ?? 0)] ?? null];
         }
 
         $paths = $rows->map(fn (object $row): string => Value::string($row->path))->all();
@@ -77,8 +82,13 @@ final class LibraryFallback
             return $values;
         }
 
-        foreach (['alt', 'description'] as $text) {
+        foreach (self::TEXTS as $text) {
             $values[$text] = Value::map($values[$text] ?? []) + Value::map($row[$text] ?? []);
+        }
+
+        // A library video's poster, while the page has none of its own (ADR-0167).
+        if (Value::string($values['poster'] ?? '') === '' && is_array($row['poster'] ?? null)) {
+            $values['poster'] = $row['poster']['file'];
         }
 
         $values['tags'] = Value::list($values['tags'] ?? []) !== [] ? $values['tags'] : $row['tags'];
@@ -88,6 +98,22 @@ final class LibraryFallback
         }
 
         return $values;
+    }
+
+    /**
+     * The posters of the rows read, by id: their file and size.
+     *
+     * @param  array<array-key, mixed>  $ids
+     * @return array<int, array{file: string, width: int, height: int}>
+     */
+    private function posters(array $ids): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+
+        return DB::table(MediaTables::MEDIA)->whereIn('id', Value::ints(array_values($ids)))->get(['id', 'path', 'width', 'height'])
+            ->mapWithKeys(fn (object $poster): array => [Value::int($poster->id) => ['file' => Value::string($poster->path), 'width' => Value::int($poster->width ?? 0), 'height' => Value::int($poster->height ?? 0)]])->all();
     }
 
     /** Forgets what was read: a library file's details changed. */
@@ -104,6 +130,8 @@ final class LibraryFallback
         return [
             'alt' => [],
             'description' => [],
+            'captions' => [],
+            'transcript' => [],
             'tags' => Value::strings(json_decode(Value::string($row->tags ?? ''), true) ?? []),
             'focus' => is_array($focus) ? $focus : null,
             'decorative' => (bool) $row->is_decorative,
@@ -114,7 +142,7 @@ final class LibraryFallback
     {
         $code = $this->languages->find($languageId)?->code;
 
-        foreach (['alt', 'description'] as $column) {
+        foreach (self::TEXTS as $column) {
             $value = Value::string($text->{$column} ?? '');
 
             if ($code !== null && $value !== '') {

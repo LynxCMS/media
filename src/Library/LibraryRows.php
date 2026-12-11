@@ -35,14 +35,14 @@ final readonly class LibraryRows
     /**
      * Alt text and description by language id.
      *
-     * @return array<int, array{alt: string, description: string}>
+     * @return array<int, array{alt: string, description: string, transcript: string}>
      */
     public function texts(int $id): array
     {
         $texts = [];
 
-        foreach (DB::table(MediaTables::TEXTS)->where('media_id', $id)->get(['language_id', 'alt', 'description']) as $text) {
-            $texts[Value::int($text->language_id)] = ['alt' => Value::string($text->alt ?? ''), 'description' => Value::string($text->description ?? '')];
+        foreach (DB::table(MediaTables::TEXTS)->where('media_id', $id)->get(['language_id', 'alt', 'description', 'transcript']) as $text) {
+            $texts[Value::int($text->language_id)] = ['alt' => Value::string($text->alt ?? ''), 'description' => Value::string($text->description ?? ''), 'transcript' => Value::string($text->transcript ?? '')];
         }
 
         return $texts;

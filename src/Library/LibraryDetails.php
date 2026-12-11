@@ -21,6 +21,9 @@ final readonly class LibraryDetails
 {
     private const int MAX_TEXT = 1000;
 
+    /** A language's texts of a library file (lynx_media_texts). */
+    private const array TEXT_COLUMNS = ['alt', 'description', 'captions', 'transcript'];
+
     public function __construct(private LanguageRegistry $languages) {}
 
     /**
@@ -39,7 +42,7 @@ final readonly class LibraryDetails
         }
 
         foreach ($texts as $languageId => $columns) {
-            $this->saveText($id, $languageId, $columns);
+            $this->saveTexts($id, $languageId, $columns);
         }
 
         app(LibraryFallback::class)->forget();
@@ -97,18 +100,22 @@ final readonly class LibraryDetails
         return $row;
     }
 
-    /** @param  array<string, string|null>  $columns */
-    private function saveText(int $id, int $languageId, array $columns): void
+    /**
+     * Writes a language's texts, keeping the columns not given; the row goes once all are empty.
+     *
+     * @param  array<string, string|null>  $columns  alt, description, captions (a path), transcript
+     */
+    public function saveTexts(int $id, int $languageId, array $columns): void
     {
         $key = ['media_id' => $id, 'language_id' => $languageId];
-        $current = DB::table(MediaTables::TEXTS)->where($key)->first(['alt', 'description']);
-        $merged = ['alt' => $current->alt ?? null, 'description' => $current->description ?? null];
+        $current = (array) (DB::table(MediaTables::TEXTS)->where($key)->first(self::TEXT_COLUMNS) ?? []);
+        $merged = array_map(fn (string $column): ?string => isset($current[$column]) ? Value::string($current[$column]) : null, array_combine(self::TEXT_COLUMNS, self::TEXT_COLUMNS));
 
         foreach ($columns as $column => $value) {
             $merged[$column] = $value;
         }
 
-        if ($merged['alt'] === null && $merged['description'] === null) {
+        if (array_filter($merged, fn (?string $value): bool => $value !== null) === []) {
             DB::table(MediaTables::TEXTS)->where($key)->delete();
         } else {
             DB::table(MediaTables::TEXTS)->updateOrInsert($key, $merged);

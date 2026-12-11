@@ -36,6 +36,8 @@ return [
     'language' => 'Este site não tem a língua [:language].',
     'reserved_field' => 'O campo [:field] tem o nome de um valor que todos os ficheiros guardam. Escolha outro campo.',
     'library' => [
+        'not_audio' => 'Só um ficheiro de áudio tem transcrição.',
+        'not_video' => 'Só um vídeo tem imagem de capa e legendas.',
         'folder' => 'A pasta da biblioteca não existe.',
         'file' => 'A biblioteca não tem esse ficheiro.',
         'page_file' => 'Este ficheiro pertence a uma página. Altere os detalhes nessa página. Aqui só o pode mudar de pasta.',

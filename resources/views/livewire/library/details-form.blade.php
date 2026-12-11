@@ -18,6 +18,7 @@
                     <span class="grid gap-0.5"><span class="font-medium">{{ __('lynx-media::admin.decorative') }}</span><span class="text-muted-foreground text-xs">{{ __('lynx-media::admin.decorative_help') }}</span></span>
                 </label>
             @endif
+            @includeWhen($av !== null, 'lynx-media::livewire.library.details-video')
             <label class="grid gap-1 text-sm">
                 <span class="font-medium">{{ __('lynx-media::admin.tags') }}</span>
                 <input type="text" class="blat-input" wire:model="tags" placeholder="{{ __('lynx-media::admin.tags_placeholder') }}" @disabled(! $canManage)>

@@ -62,6 +62,11 @@ final class LibraryPicker extends Component
 
     public function mount(): void
     {
+        // A library video's poster (MediaDetails) is chosen for no field.
+        if ($this->kind === 'poster' && $this->field === '') {
+            return;
+        }
+
         $definition = lynx()->fields->get($this->field);
         abort_unless($definition->fieldType() instanceof MediaFieldType && ! MediaFieldType::isPrivate($definition->config()), 404);
     }
@@ -120,9 +125,10 @@ final class LibraryPicker extends Component
 
     private function filter(): LibraryFilter
     {
-        $definition = lynx()->fields->get($this->field);
-        $type = $this->kind === 'poster' ? app(ImagesType::class) : $definition->fieldType();
-        $extensions = $type instanceof MediaFieldType ? $type->extensions($this->kind === 'poster' ? [] : $definition->config()) : [];
+        $isPoster = $this->kind === 'poster';
+        $definition = $isPoster ? null : lynx()->fields->get($this->field);
+        $type = $isPoster ? app(ImagesType::class) : $definition?->fieldType();
+        $extensions = $type instanceof MediaFieldType ? $type->extensions($definition?->config() ?? []) : [];
 
         return new LibraryFilter($this->folder, $this->search, match (true) {
             $type instanceof ImagesType => 'images', $type instanceof VideosType => 'video', $type instanceof AudioType => 'audio', default => ''
