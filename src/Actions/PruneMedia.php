@@ -120,16 +120,20 @@ final class PruneMedia extends Action
     }
 
     /**
-     * Stems of every "file": "42/name.jpg" in a JSON text.
+     * Stems of every "file": "42/name.jpg" in a JSON text, and of a video's captions (ADR-0167):
+     * "captions": {"en": "42/name.vtt"}, and its frame poster, "poster": "42/name.jpg".
      *
      * @return array<string, true>
      */
     private function filesIn(string $json): array
     {
         preg_match_all('/"file":"(\d+\\\\?\/[A-Za-z0-9._-]+)"/', $json, $matches);
+        preg_match_all('/"captions":\{([^{}]*)\}/', $json, $captions);
+        preg_match_all('/"poster":"(\d+\\\\?\/[A-Za-z0-9._-]+)"/', $json, $frames);
+        preg_match_all('/:"(\d+\\\\?\/[A-Za-z0-9._-]+)"/', implode(',', $captions[1]), $captionFiles);
         $stems = [];
 
-        foreach ($matches[1] as $file) {
+        foreach ([...$matches[1], ...$captionFiles[1], ...$frames[1]] as $file) {
             $stems[$this->stem(stripslashes($file))] = true;
         }
 

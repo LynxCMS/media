@@ -6,6 +6,7 @@ namespace LynxCms\Media\Http;
 
 use LynxCms\Core\Pages\Page;
 use LynxCms\Core\Support\Value;
+use LynxCms\Media\Fields\Captions;
 
 /**
  * Whether a page's live values name a file, switched on: in a media field, or inside repeater and
@@ -40,9 +41,11 @@ final class PublishedFiles
             return false;
         }
 
-        $file = Value::map($value['values'] ?? [])['file'] ?? null;
+        $values = Value::map($value['values'] ?? []);
+        // The file itself, or a video's captions and frame poster (ADR-0167).
+        $files = [$values['file'] ?? null, $values['poster'] ?? null, ...array_values(Captions::of($values))];
 
-        if (is_string($file) && (strstr($file, '.', true) ?: $file) === $stem) {
+        if (array_any($files, fn (mixed $file): bool => is_string($file) && (strstr($file, '.', true) ?: $file) === $stem)) {
             return true;
         }
 

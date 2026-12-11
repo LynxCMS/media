@@ -56,11 +56,11 @@
     @endif
 
     <div class="flex flex-wrap items-center justify-end gap-3 border-t pt-3">
-        @if ($remaining > 0)
+        @if ($remaining > 0 && $kind !== 'poster')
             <p class="text-muted-foreground me-auto text-sm" data-picker-limit>{{ trans_choice('lynx-media::admin.picker.limit', $remaining, ['count' => $remaining]) }}</p>
         @endif
         <x-lynx-admin::ui.button type="button" wire:click="choose" :disabled="$selected === []" data-picker-add>
-            {{ trans_choice('lynx-media::admin.picker.add', count($selected), ['count' => count($selected)]) }}
+            {{ $kind === 'poster' ? __('lynx-media::admin.video.use_poster') : trans_choice('lynx-media::admin.picker.add', count($selected), ['count' => count($selected)]) }}
         </x-lynx-admin::ui.button>
     </div>
 </div>

@@ -17,10 +17,12 @@ use LynxCms\Admin\Editor\LocalizedForm;
 use LynxCms\Core\Support\Value;
 use LynxCms\Media\Actions\StoreMedia;
 use LynxCms\Media\Admin\Livewire\Concerns\ChoosesFromLibrary;
+use LynxCms\Media\Admin\Livewire\Concerns\EditsVideos;
 use LynxCms\Media\Admin\Livewire\Concerns\UsesLibraryDetails;
 use LynxCms\Media\Admin\MediaConverter;
 use LynxCms\Media\Fields\ImagesType;
 use LynxCms\Media\Fields\MediaFieldType;
+use LynxCms\Media\Fields\VideosType;
 use LynxCms\Media\Images\ImageLimits;
 use LynxCms\Media\Library\LibraryTypes;
 
@@ -37,6 +39,7 @@ use LynxCms\Media\Library\LibraryTypes;
 final class MediaField extends Component
 {
     use ChoosesFromLibrary;
+    use EditsVideos;
     use UsesLibraryDetails;
     use WithFileUploads;
 
@@ -193,6 +196,7 @@ final class MediaField extends Component
 
         return view('lynx-media::livewire.media-field', [
             'isImages' => $type instanceof ImagesType,
+            'isVideos' => $type instanceof VideosType,
             // Images larger than the field keeps are scaled down in the browser before uploading.
             'shrink' => $type instanceof ImagesType ? ['maxWidth' => $maxWidth, 'maxHeight' => $maxHeight, 'quality' => ImageLimits::quality()] : null,
             'accept' => $type instanceof MediaFieldType ? implode(',', array_map(fn (string $e): string => '.'.$e, $type->extensions($settings))) : '',

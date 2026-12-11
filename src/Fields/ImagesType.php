@@ -49,6 +49,11 @@ final class ImagesType extends MediaFieldType
         ];
     }
 
+    public function imageExtensions(array $settings): array
+    {
+        return $this->extensions($settings);
+    }
+
     protected function defaultExtensions(): string
     {
         return 'jpg jpeg png webp gif avif';
@@ -64,7 +69,7 @@ final class ImagesType extends MediaFieldType
         ];
     }
 
-    protected function details(array $values, string $key, array &$errors): array
+    protected function details(array $values, string $key, array &$errors, array $settings): array
     {
         $focus = Value::map($values['focus'] ?? []);
 

@@ -9,6 +9,7 @@ use LynxCms\Admin\Editor\FormConverter;
 use LynxCms\Admin\Editor\PreparesDisplay;
 use LynxCms\Core\Models\Field;
 use LynxCms\Core\Support\Value;
+use LynxCms\Media\Fields\VideosType;
 
 /**
  * Media field values in the editor (ADR-0046): one form item per file, its alt text and
@@ -49,7 +50,14 @@ final readonly class MediaConverter implements FormConverter, PreparesDisplay
                 'decorative' => ($values['decorative'] ?? null) === null ? null : (bool) $values['decorative'],
                 'description' => $perLanguage($values['description'] ?? []),
                 'fields' => Value::map(Value::map(Value::list($fields)[$index] ?? [])['values'] ?? []),
-            ];
+            ] + ($this->isVideos($field) ? [
+                // A video's poster and its captions per language (ADR-0167), "" where none.
+                'poster' => Value::string($values['poster'] ?? ''),
+                // A frame poster's size (ADR-0167); null for a library image, whose row keeps it.
+                'poster_width' => Value::nullableInt($values['poster_width'] ?? null),
+                'poster_height' => Value::nullableInt($values['poster_height'] ?? null),
+                'captions' => $perLanguage($values['captions'] ?? []),
+            ] : []);
         }
 
         return $items;
@@ -82,7 +90,13 @@ final readonly class MediaConverter implements FormConverter, PreparesDisplay
                 'tags' => array_values(array_filter(array_map(trim(...), explode(',', Value::string($item['tags'] ?? ''))))),
                 'language' => Value::string($item['language'] ?? ''),
                 'decorative' => ($item['decorative'] ?? null) === null ? null : (bool) $item['decorative'],
-            ] + $this->fieldsFromForm($item, $field);
+            ] + ($this->isVideos($field) ? [
+                // Always sent, null when cleared, as texts are: pages.save merges items into the stored ones.
+                'poster' => Value::string($item['poster'] ?? '') === '' ? null : Value::string($item['poster']),
+                'poster_width' => Value::nullableInt($item['poster_width'] ?? null),
+                'poster_height' => Value::nullableInt($item['poster_height'] ?? null),
+                'captions' => $texts($item['captions'] ?? []) ?? [],
+            ] : []) + $this->fieldsFromForm($item, $field);
             $items[] = ['key' => Value::string($item['key'] ?? ''), 'enabled' => (bool) ($item['enabled'] ?? true), 'values' => $values];
         }
 
@@ -100,6 +114,11 @@ final readonly class MediaConverter implements FormConverter, PreparesDisplay
         $converted = Value::list($this->fields->fromForm([['values' => Value::map($item['fields'] ?? [])]], $field));
 
         return Value::map(Value::map($converted[0] ?? [])['values'] ?? []);
+    }
+
+    private function isVideos(?Field $field): bool
+    {
+        return $field?->fieldType() instanceof VideosType;
     }
 
     public function display(mixed $value): mixed

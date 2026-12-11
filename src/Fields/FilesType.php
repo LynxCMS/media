@@ -29,7 +29,7 @@ final class FilesType extends MediaFieldType
         return 'pdf doc docx xls xlsx ppt pptx txt csv zip';
     }
 
-    protected function details(array $values, string $key, array &$errors): array
+    protected function details(array $values, string $key, array &$errors, array $settings): array
     {
         return [];
     }

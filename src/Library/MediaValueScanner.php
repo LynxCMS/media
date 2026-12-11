@@ -11,6 +11,7 @@ use LynxCms\Core\Fields\Items\ItemTable;
 use LynxCms\Core\Languages\LanguageRegistry;
 use LynxCms\Core\Support\Value;
 use LynxCms\Media\Fields\MediaFieldType;
+use LynxCms\Media\Fields\VideosType;
 
 /**
  * Reads the media items pages' values hold (ADR-0165): in media fields, and inside repeater and
@@ -111,6 +112,13 @@ final readonly class MediaValueScanner
         $languageId = $language === '' ? null : $this->languages->find($language)?->id;
         $facts = array_intersect_key($values, array_flip(['name', 'bytes', 'mime', 'width', 'height']));
         $uses[] = new MediaUse($context->pageId, $file, (int) $context->field->id, $key, $languageId, $isPrivate, $facts);
+        $poster = Value::string($values['poster'] ?? '');
+
+        // A video's library poster is a use of that image (ADR-0167). A frame poster belongs to its
+        // video alone, as captions do: pruning and serving read it from the page's value.
+        if ($poster !== '' && ! VideosType::isFrame($poster)) {
+            $uses[] = new MediaUse($context->pageId, $poster, (int) $context->field->id, $key, $languageId, false, []);
+        }
     }
 
     /**

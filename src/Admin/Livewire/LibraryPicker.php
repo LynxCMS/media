@@ -12,6 +12,7 @@ use LynxCms\Core\Support\Value;
 use LynxCms\Media\Admin\LibraryFile;
 use LynxCms\Media\Fields\ImagesType;
 use LynxCms\Media\Fields\MediaFieldType;
+use LynxCms\Media\Fields\VideosType;
 use LynxCms\Media\Library\LibraryFilter;
 use LynxCms\Media\Library\LibraryFolders;
 use LynxCms\Media\Library\LibraryPages;
@@ -35,6 +36,10 @@ final class LibraryPicker extends Component
     /** The Livewire id of the media field the chosen files go to. */
     #[Locked]
     public string $owner = '';
+
+    /** "poster" for a video's poster (ADR-0167): library images only, one of them. */
+    #[Locked]
+    public string $kind = '';
 
     /** How many more files the field takes; 0 for any number. */
     #[Locked]
@@ -115,10 +120,12 @@ final class LibraryPicker extends Component
     private function filter(): LibraryFilter
     {
         $definition = lynx()->fields->get($this->field);
-        $type = $definition->fieldType();
-        $extensions = $type instanceof MediaFieldType ? $type->extensions($definition->config()) : [];
+        $type = $this->kind === 'poster' ? app(ImagesType::class) : $definition->fieldType();
+        $extensions = $type instanceof MediaFieldType ? $type->extensions($this->kind === 'poster' ? [] : $definition->config()) : [];
 
-        return new LibraryFilter($this->folder, $this->search, $type instanceof ImagesType ? 'images' : '', extensions: Value::strings($extensions));
+        return new LibraryFilter($this->folder, $this->search, match (true) {
+            $type instanceof ImagesType => 'images', $type instanceof VideosType => 'video', default => ''
+        }, extensions: Value::strings($extensions));
     }
 
     private function folders(): LibraryFolders

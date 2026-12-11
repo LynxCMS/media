@@ -35,6 +35,7 @@ use LynxCms\Media\Downloads\HostResolver;
 use LynxCms\Media\Fields\FilesType;
 use LynxCms\Media\Fields\ImagesType;
 use LynxCms\Media\Fields\StoredFileCheck;
+use LynxCms\Media\Fields\VideosType;
 use LynxCms\Media\Http\ServePrivateMedia;
 use LynxCms\Media\Http\ServeRemoteMedia;
 use LynxCms\Media\Http\ServeSignedMedia;
@@ -43,6 +44,7 @@ use LynxCms\Media\Insights\UnusedMedia;
 use LynxCms\Media\Library\LibraryFallback;
 use LynxCms\Media\Library\LibraryHooks;
 use LynxCms\Media\View\ImageComponent;
+use LynxCms\Media\View\VideoComponent;
 
 /**
  * Images and files for Lynx (ADR-0046): the images and files field types, media.store and
@@ -69,7 +71,7 @@ final class MediaServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        $this->app->make(FieldTypeRegistry::class)->register(ImagesType::class, FilesType::class);
+        $this->app->make(FieldTypeRegistry::class)->register(ImagesType::class, FilesType::class, VideosType::class);
         $this->app->make(ActionRegistry::class)->register(StoreMedia::class, PruneMedia::class, BackfillMedia::class, SaveMediaFolder::class, DeleteMediaFolder::class, UpdateMedia::class, DeleteMedia::class);
         $this->registerPermissions();
         // Only resolved when lynxcms/insights is installed: without it the class is never loaded.
@@ -90,6 +92,7 @@ final class MediaServiceProvider extends ServiceProvider
         $this->loadTranslationsFrom(self::ROOT.'/lang', 'lynx-media');
         $this->loadViewsFrom(self::ROOT.'/resources/views', 'lynx-media');
         Blade::component('lynx-image', ImageComponent::class);
+        Blade::component('lynx-video', VideoComponent::class);
 
         if (class_exists(AdminServiceProvider::class)) {
             AdminIntegration::register();

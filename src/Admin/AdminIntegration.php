@@ -10,6 +10,7 @@ use LynxCms\Admin\Admin;
 use LynxCms\Admin\AdminAccess;
 use LynxCms\Admin\AdminSlots;
 use LynxCms\Admin\Editor\FieldInputs;
+use LynxCms\Admin\Editor\FieldKinds;
 use LynxCms\Admin\Editor\LinkFiles;
 use LynxCms\Admin\Navigation;
 use LynxCms\Media\Admin\Livewire\LibraryPicker;
@@ -33,6 +34,8 @@ final class AdminIntegration
         $inputs = app(FieldInputs::class);
         $inputs->register('images', 'lynx-media::inputs.media', MediaConverter::class);
         $inputs->register('files', 'lynx-media::inputs.media', MediaConverter::class);
+        $inputs->register('videos', 'lynx-media::inputs.media', MediaConverter::class);
+        app(FieldKinds::class)->register('videos', 'lynx-media::admin.kinds.videos.label', 'Pages and media', 'video', 'lynx-media::admin.kinds.videos.description');
         Livewire::component('lynx-media.field', MediaField::class);
         Livewire::component('lynx-media.library', MediaLibrary::class);
         Livewire::component('lynx-media.details', MediaDetails::class);

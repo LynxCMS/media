@@ -26,6 +26,7 @@
             @endif
         </div>
     @endif
+    @includeWhen($isVideos, 'lynx-media::livewire.partials.media-video-details')
     @if ($isImages || $isPerLanguage)
         <div class="grid content-start gap-3">
             @if ($isImages)

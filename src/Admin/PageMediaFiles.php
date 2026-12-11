@@ -17,7 +17,7 @@ use LynxCms\Media\Values\Pagefile;
  */
 final class PageMediaFiles
 {
-    private const array TYPES = ['images', 'files'];
+    private const array TYPES = ['images', 'files', 'videos'];
 
     /**
      * @return list<array{name: string, url: string}>

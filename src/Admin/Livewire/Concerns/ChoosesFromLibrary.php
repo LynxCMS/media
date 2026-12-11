@@ -63,7 +63,10 @@ trait ChoosesFromLibrary
     /** @return array<string, string> */
     protected function getListeners(): array
     {
-        return ['library-chosen-'.Value::string($this->getId()) => 'chooseFromLibrary'];
+        $id = Value::string($this->getId());
+
+        // A videos field's poster picker hands its choice to choosePoster() (EditsVideos).
+        return ['library-chosen-'.$id => 'chooseFromLibrary', 'library-chosen-poster-'.$id => 'choosePoster'];
     }
 
     /** How many more files the group takes; null for any number. max_files counts per language. */

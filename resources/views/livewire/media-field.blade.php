@@ -4,9 +4,9 @@
     keys: the files' item keys, so a field address naming one (lynx-open-item) opens its details.
 --}}
 @php
-    $zoomDialog = 'media-zoom-'.strtolower($this->getId());
+    $zoomDialog = $this->zoomDialog();
 @endphp
-<div class="grid gap-3" x-data="{ zoom: { url: '', name: '' }, keys: @js(array_column($items, 'key')) }"
+<div class="grid gap-3" x-data="{ zoom: { url: '', name: '', video: false }, keys: @js(array_column($items, 'key')) }"
      x-on:lynx-open-item.window="if (keys.includes($event.detail)) $wire.openDetails($event.detail)">
     @if ($isPerLanguage && count($languages) > 1)
         {{-- A file per language (ADR-0150): a tab per language, with its own files and those every language shares. --}}
@@ -55,11 +55,34 @@
         @include('lynx-media::livewire.partials.media-list', ['shown' => $items])
     @endif
 
-    @if ($isImages && $items !== [])
+    @if (($isImages || $isVideos) && $items !== [])
         <x-lynx-admin::ui.dialog :id="$zoomDialog" data-media-viewer>
             <x-lynx-admin::ui.dialog-content class="w-max max-w-[calc(100vw-2rem)] gap-3 p-3 sm:max-w-[calc(100vw-4rem)]">
                 <x-lynx-admin::ui.dialog-title class="truncate pe-8 text-sm" x-text="zoom.name" />
-                <img :src="zoom.url" :alt="zoom.name" class="max-h-[calc(100vh-8rem)] max-w-full justify-self-center object-contain">
+                @if ($isVideos)
+                    <div x-data="lynxVideoFrame" class="grid gap-3">
+                        {{-- Drawn only while the dialog is open, so closing it stops the video. --}}
+                        <template x-if="open && zoom.video">
+                            <video :src="zoom.url" controls autoplay playsinline class="max-h-[calc(100vh-11rem)] max-w-full justify-self-center" data-media-player></video>
+                        </template>
+                        @unless ($disabled)
+                            {{-- A frame of the video as its poster (ADR-0167), stored for the page. --}}
+                            <div class="flex flex-wrap items-center gap-3">
+                                <x-lynx-admin::ui.button size="sm" variant="outline" type="button" x-on:click="capture(zoom.key)" x-bind:disabled="busy" data-media-use-frame>
+                                    <x-lucide-image class="size-4" aria-hidden="true" />
+                                    {{ __('lynx-media::admin.video.use_frame') }}
+                                </x-lynx-admin::ui.button>
+                                <p class="text-muted-foreground text-xs">{{ __('lynx-media::admin.video.use_frame_help') }}</p>
+                            </div>
+                            <p x-show="failed" x-cloak role="alert" class="text-destructive text-sm">{{ __('lynx-media::admin.video.frame_failed') }}</p>
+                            @foreach (collect($errors->get('frameUploads.*'))->flatten() as $message)
+                                <p role="alert" class="text-destructive text-sm">{{ $message }}</p>
+                            @endforeach
+                        @endunless
+                    </div>
+                @else
+                    <img :src="zoom.url" :alt="zoom.name" class="max-h-[calc(100vh-8rem)] max-w-full justify-self-center object-contain">
+                @endif
             </x-lynx-admin::ui.dialog-content>
         </x-lynx-admin::ui.dialog>
     @endif
@@ -80,6 +103,25 @@
                 </x-lynx-admin::ui.dialog-header>
                 @if ($picking !== null)
                     <livewire:lynx-media.picker :field="$this->field" :owner="$this->getId()" :remaining="$pickerRemaining" :wire:key="'picker-'.$picking.'-'.$language" />
+                @endif
+            </x-lynx-admin::ui.dialog-content>
+        </x-lynx-admin::ui.dialog>
+    @endif
+    @if ($isVideos && ! $disabled)
+        {{-- A video's poster: an image chosen from the library, or uploaded to it (ADR-0167). --}}
+        <x-lynx-admin::ui.dialog :id="$this->posterDialog()" data-media-poster-picker>
+            <x-lynx-admin::ui.dialog-content class="max-w-[calc(100vw-2rem)] gap-3 sm:max-w-4xl">
+                <x-lynx-admin::ui.dialog-header>
+                    <x-lynx-admin::ui.dialog-title>{{ __('lynx-media::admin.video.poster_title') }}</x-lynx-admin::ui.dialog-title>
+                    <x-lynx-admin::ui.dialog-description>{{ __('lynx-media::admin.video.poster_description') }}</x-lynx-admin::ui.dialog-description>
+                </x-lynx-admin::ui.dialog-header>
+                <label class="text-primary cursor-pointer text-sm underline-offset-4 hover:underline justify-self-start">
+                    {{ __('lynx-media::admin.video.upload_poster') }}
+                    <input type="file" accept="image/*" class="sr-only" wire:model="posterUpload">
+                </label>
+                @error('posterUpload') <p role="alert" class="text-destructive text-sm">{{ $message }}</p> @enderror
+                @if ($posterFor !== null)
+                    <livewire:lynx-media.picker :field="$this->field" :owner="'poster-'.$this->getId()" kind="poster" :remaining="1" :wire:key="'poster-picker-'.$posterFor" />
                 @endif
             </x-lynx-admin::ui.dialog-content>
         </x-lynx-admin::ui.dialog>

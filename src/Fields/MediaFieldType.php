@@ -58,9 +58,34 @@ abstract class MediaFieldType extends ItemFieldType implements HasItemProperties
      *
      * @param  array<string, mixed>  $values
      * @param  array<string, string>  $errors
+     * @param  array<string, mixed>  $settings  the field's
      * @return array<string, mixed>
      */
-    abstract protected function details(array $values, string $key, array &$errors): array;
+    abstract protected function details(array $values, string $key, array &$errors, array $settings): array;
+
+    /**
+     * Files a file's values name besides its own, such as a video's captions (ADR-0167): kept by
+     * media.prune, copied by content packages and served with the file.
+     *
+     * @param  array<string, mixed>  $values
+     * @return list<string>
+     */
+    public function relatedFiles(array $values): array
+    {
+        return [];
+    }
+
+    /**
+     * The values with each related file mapped, as mapFiles() maps the file itself.
+     *
+     * @param  array<string, mixed>  $values
+     * @param  Closure(string): string  $map
+     * @return array<string, mixed>
+     */
+    protected function mapRelatedFiles(array $values, Closure $map): array
+    {
+        return $values;
+    }
 
     /**
      * The value object templates read for one file.
@@ -140,7 +165,7 @@ abstract class MediaFieldType extends ItemFieldType implements HasItemProperties
                 'tags' => MediaItemChecks::tags($values['tags'] ?? [], $settings, "{$index}.tags", $errors),
                 'description' => MediaItemChecks::descriptions($values['description'] ?? null, "{$index}.description", $errors),
                 'language' => MediaItemChecks::language($values['language'] ?? null, "{$index}.language", $errors),
-            ] + $this->details($values, $index, $errors) + $fields, is_array($facts) ? $facts : []), fn (mixed $v): bool => ! in_array($v, [[], '', null], true)),
+            ] + $this->details($values, $index, $errors, $settings) + $fields, is_array($facts) ? $facts : []), fn (mixed $v): bool => ! in_array($v, [[], '', null], true)),
         ];
     }
 
@@ -150,11 +175,14 @@ abstract class MediaFieldType extends ItemFieldType implements HasItemProperties
         $files = [];
 
         foreach (Value::list($value) as $item) {
-            $file = Value::string(Value::map(Value::array($item)['values'] ?? [])['file'] ?? '');
+            $values = Value::map(Value::array($item)['values'] ?? []);
+            $file = Value::string($values['file'] ?? '');
 
             if ($file !== '') {
                 $files[] = $file;
             }
+
+            array_push($files, ...$this->relatedFiles($values));
         }
 
         return $files;
@@ -171,7 +199,7 @@ abstract class MediaFieldType extends ItemFieldType implements HasItemProperties
                 $values['file'] = $map($values['file']);
             }
 
-            return ['values' => $values] + $item;
+            return ['values' => $this->mapRelatedFiles($values, $map)] + $item;
         }, Value::list($value)));
     }
 
