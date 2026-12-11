@@ -48,6 +48,10 @@ return [
     'shared_files' => 'Partilhados por todas as línguas',
     'uses_shared' => 'Ainda não há ficheiro para esta língua. Os visitantes veem os partilhados.',
     'kinds' => [
+        'audio' => [
+            'label' => 'Áudio',
+            'description' => 'Com uma transcrição por língua.',
+        ],
         'videos' => [
             'label' => 'Vídeos',
             'description' => 'Com imagem de capa e legendas por língua.',
@@ -118,6 +122,13 @@ return [
         'alt_decorative' => 'Decorativa',
         'alt_none' => 'Não é uma imagem',
         'alt_unknown' => 'Na página',
+    ],
+    'audio' => [
+        'no_transcript' => 'Sem transcrição',
+        'play' => 'Reproduzir :file',
+        'transcript' => 'Transcrição',
+        'transcript_help' => 'Texto simples. Uma linha em branco começa um parágrafo. Os visitantes abrem-na abaixo do leitor.',
+        'transcript_language' => 'Transcrição em :language',
     ],
     'video' => [
         'poster' => 'Imagem de capa',

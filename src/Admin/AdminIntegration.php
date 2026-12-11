@@ -35,7 +35,9 @@ final class AdminIntegration
         $inputs->register('images', 'lynx-media::inputs.media', MediaConverter::class);
         $inputs->register('files', 'lynx-media::inputs.media', MediaConverter::class);
         $inputs->register('videos', 'lynx-media::inputs.media', MediaConverter::class);
+        $inputs->register('audio', 'lynx-media::inputs.media', MediaConverter::class);
         app(FieldKinds::class)->register('videos', 'lynx-media::admin.kinds.videos.label', 'Pages and media', 'video', 'lynx-media::admin.kinds.videos.description');
+        app(FieldKinds::class)->register('audio', 'lynx-media::admin.kinds.audio.label', 'Pages and media', 'audio-lines', 'lynx-media::admin.kinds.audio.description');
         Livewire::component('lynx-media.field', MediaField::class);
         Livewire::component('lynx-media.library', MediaLibrary::class);
         Livewire::component('lynx-media.details', MediaDetails::class);

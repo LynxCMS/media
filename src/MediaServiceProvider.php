@@ -32,6 +32,7 @@ use LynxCms\Media\Doctor\QueuedSizes;
 use LynxCms\Media\Doctor\StorageLink;
 use LynxCms\Media\Downloads\DnsHostResolver;
 use LynxCms\Media\Downloads\HostResolver;
+use LynxCms\Media\Fields\AudioType;
 use LynxCms\Media\Fields\FilesType;
 use LynxCms\Media\Fields\ImagesType;
 use LynxCms\Media\Fields\StoredFileCheck;
@@ -43,6 +44,7 @@ use LynxCms\Media\Images\SizeQueue;
 use LynxCms\Media\Insights\UnusedMedia;
 use LynxCms\Media\Library\LibraryFallback;
 use LynxCms\Media\Library\LibraryHooks;
+use LynxCms\Media\View\AudioComponent;
 use LynxCms\Media\View\EmbedComponent;
 use LynxCms\Media\View\ImageComponent;
 use LynxCms\Media\View\VideoComponent;
@@ -72,7 +74,7 @@ final class MediaServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        $this->app->make(FieldTypeRegistry::class)->register(ImagesType::class, FilesType::class, VideosType::class);
+        $this->app->make(FieldTypeRegistry::class)->register(ImagesType::class, FilesType::class, VideosType::class, AudioType::class);
         $this->app->make(ActionRegistry::class)->register(StoreMedia::class, PruneMedia::class, BackfillMedia::class, SaveMediaFolder::class, DeleteMediaFolder::class, UpdateMedia::class, DeleteMedia::class);
         $this->registerPermissions();
         // Only resolved when lynxcms/insights is installed: without it the class is never loaded.
@@ -94,6 +96,7 @@ final class MediaServiceProvider extends ServiceProvider
         $this->loadViewsFrom(self::ROOT.'/resources/views', 'lynx-media');
         Blade::component('lynx-image', ImageComponent::class);
         Blade::component('lynx-video', VideoComponent::class);
+        Blade::component('lynx-audio', AudioComponent::class);
         Blade::component('lynx-embed', EmbedComponent::class);
 
         if (class_exists(AdminServiceProvider::class)) {

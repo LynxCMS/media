@@ -10,6 +10,7 @@ use Livewire\Component;
 use LynxCms\Admin\AdminAccess;
 use LynxCms\Core\Support\Value;
 use LynxCms\Media\Admin\LibraryFile;
+use LynxCms\Media\Fields\AudioType;
 use LynxCms\Media\Fields\ImagesType;
 use LynxCms\Media\Fields\MediaFieldType;
 use LynxCms\Media\Fields\VideosType;
@@ -124,7 +125,7 @@ final class LibraryPicker extends Component
         $extensions = $type instanceof MediaFieldType ? $type->extensions($this->kind === 'poster' ? [] : $definition->config()) : [];
 
         return new LibraryFilter($this->folder, $this->search, match (true) {
-            $type instanceof ImagesType => 'images', $type instanceof VideosType => 'video', default => ''
+            $type instanceof ImagesType => 'images', $type instanceof VideosType => 'video', $type instanceof AudioType => 'audio', default => ''
         }, extensions: Value::strings($extensions));
     }
 

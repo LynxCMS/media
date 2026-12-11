@@ -16,6 +16,9 @@ use LynxCms\Core\Support\Value;
  */
 final class MediaItemChecks
 {
+    /** Longest description kept, in characters. */
+    private const int DESCRIPTION_LENGTH = 1000;
+
     /**
      * The most files one language reads: all of them, or with a file per language, the largest
      * group of one language's files, or of the files for every language.
@@ -80,6 +83,18 @@ final class MediaItemChecks
      */
     public static function descriptions(mixed $description, string $key, array &$errors): array
     {
+        return self::texts($description, $key, $errors, self::DESCRIPTION_LENGTH);
+    }
+
+    /**
+     * Text, or language code => text, each trimmed and cut at $length characters; plain text counts
+     * as the default language. An unknown language is an error; blank texts are dropped.
+     *
+     * @param  array<string, string>  $errors
+     * @return array<string, string>
+     */
+    public static function texts(mixed $description, string $key, array &$errors, int $length): array
+    {
         $languages = app(LanguageRegistry::class);
         $map = is_array($description) ? $description : (Value::string($description) === '' ? [] : [(string) $languages->default()->code => $description]);
         $clean = [];
@@ -88,7 +103,7 @@ final class MediaItemChecks
             if ($languages->find((string) $code) === null) {
                 $errors["{$key}.{$code}"] = Value::string(__('lynx::validation.language.missing', ['language' => $code]));
             } elseif (trim(Value::string($text)) !== '') {
-                $clean[(string) $code] = mb_substr(trim(Value::string($text)), 0, 1000);
+                $clean[(string) $code] = mb_substr(trim(Value::string($text)), 0, $length);
             }
         }
 

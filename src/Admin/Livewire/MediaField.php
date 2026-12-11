@@ -20,6 +20,7 @@ use LynxCms\Media\Admin\Livewire\Concerns\ChoosesFromLibrary;
 use LynxCms\Media\Admin\Livewire\Concerns\EditsVideos;
 use LynxCms\Media\Admin\Livewire\Concerns\UsesLibraryDetails;
 use LynxCms\Media\Admin\MediaConverter;
+use LynxCms\Media\Fields\AudioType;
 use LynxCms\Media\Fields\ImagesType;
 use LynxCms\Media\Fields\MediaFieldType;
 use LynxCms\Media\Fields\VideosType;
@@ -197,6 +198,7 @@ final class MediaField extends Component
         return view('lynx-media::livewire.media-field', [
             'isImages' => $type instanceof ImagesType,
             'isVideos' => $type instanceof VideosType,
+            'isAudio' => $type instanceof AudioType,
             // Images larger than the field keeps are scaled down in the browser before uploading.
             'shrink' => $type instanceof ImagesType ? ['maxWidth' => $maxWidth, 'maxHeight' => $maxHeight, 'quality' => ImageLimits::quality()] : null,
             'accept' => $type instanceof MediaFieldType ? implode(',', array_map(fn (string $e): string => '.'.$e, $type->extensions($settings))) : '',

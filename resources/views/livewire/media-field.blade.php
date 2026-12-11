@@ -6,7 +6,7 @@
 @php
     $zoomDialog = $this->zoomDialog();
 @endphp
-<div class="grid gap-3" x-data="{ zoom: { url: '', name: '', video: false }, keys: @js(array_column($items, 'key')) }"
+<div class="grid gap-3" x-data="{ zoom: { url: '', name: '', video: false, audio: false }, keys: @js(array_column($items, 'key')) }"
      x-on:lynx-open-item.window="if (keys.includes($event.detail)) $wire.openDetails($event.detail)">
     @if ($isPerLanguage && count($languages) > 1)
         {{-- A file per language (ADR-0150): a tab per language, with its own files and those every language shares. --}}
@@ -55,7 +55,7 @@
         @include('lynx-media::livewire.partials.media-list', ['shown' => $items])
     @endif
 
-    @if (($isImages || $isVideos) && $items !== [])
+    @if (($isImages || $isVideos || $isAudio) && $items !== [])
         <x-lynx-admin::ui.dialog :id="$zoomDialog" data-media-viewer>
             <x-lynx-admin::ui.dialog-content class="w-max max-w-[calc(100vw-2rem)] gap-3 p-3 sm:max-w-[calc(100vw-4rem)]">
                 <x-lynx-admin::ui.dialog-title class="truncate pe-8 text-sm" x-text="zoom.name" />
@@ -80,6 +80,11 @@
                             @endforeach
                         @endunless
                     </div>
+                @elseif ($isAudio)
+                    {{-- Drawn only while the dialog is open, so closing it stops the audio. --}}
+                    <template x-if="open && zoom.audio">
+                        <audio :src="zoom.url" controls autoplay class="w-[min(32rem,calc(100vw-4rem))]" data-media-audio-player></audio>
+                    </template>
                 @else
                     <img :src="zoom.url" :alt="zoom.name" class="max-h-[calc(100vh-8rem)] max-w-full justify-self-center object-contain">
                 @endif

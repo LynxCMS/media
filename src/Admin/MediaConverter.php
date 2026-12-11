@@ -9,6 +9,7 @@ use LynxCms\Admin\Editor\FormConverter;
 use LynxCms\Admin\Editor\PreparesDisplay;
 use LynxCms\Core\Models\Field;
 use LynxCms\Core\Support\Value;
+use LynxCms\Media\Fields\AudioType;
 use LynxCms\Media\Fields\VideosType;
 
 /**
@@ -58,6 +59,9 @@ final readonly class MediaConverter implements FormConverter, PreparesDisplay
                 'poster_width' => Value::nullableInt($values['poster_width'] ?? null),
                 'poster_height' => Value::nullableInt($values['poster_height'] ?? null),
                 'captions' => $perLanguage($values['captions'] ?? []),
+            ] : []) + ($this->isAudio($field) ? [
+                // An audio file's transcript per language (ADR-0167), "" where none.
+                'transcript' => $perLanguage($values['transcript'] ?? []),
             ] : []);
         }
 
@@ -98,6 +102,8 @@ final readonly class MediaConverter implements FormConverter, PreparesDisplay
                 'poster_width' => Value::nullableInt($item['poster_width'] ?? null),
                 'poster_height' => Value::nullableInt($item['poster_height'] ?? null),
                 'captions' => $texts($item['captions'] ?? []) ?? [],
+            ] : []) + ($this->isAudio($field) ? [
+                'transcript' => $texts($item['transcript'] ?? []) ?? [],
             ] : []) + $this->fieldsFromForm($item, $field);
             $items[] = ['key' => Value::string($item['key'] ?? ''), 'enabled' => (bool) ($item['enabled'] ?? true), 'values' => $values];
         }
@@ -116,6 +122,11 @@ final readonly class MediaConverter implements FormConverter, PreparesDisplay
         $converted = Value::list($this->fields->fromForm([['values' => Value::map($item['fields'] ?? [])]], $field));
 
         return Value::map(Value::map($converted[0] ?? [])['values'] ?? []);
+    }
+
+    private function isAudio(?Field $field): bool
+    {
+        return $field?->fieldType() instanceof AudioType;
     }
 
     private function isVideos(?Field $field): bool

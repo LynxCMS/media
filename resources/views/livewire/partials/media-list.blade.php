@@ -37,6 +37,17 @@
                         <x-lucide-play class="size-5" aria-hidden="true" />
                     </button>
                 </div>
+            @elseif ($isAudio)
+                {{-- The button plays the audio in the field's dialog. --}}
+                @php($name = (string) $item['name'])
+                <div @class(['relative aspect-[4/3] bg-muted', 'cursor-grab active:cursor-grabbing' => ! $disabled]) @unless ($disabled) wire:sort:handle title="{{ __('lynx-media::admin.drag') }}" @endunless>
+                    <button type="button" wire:sort:ignore data-media-play
+                            class="bg-background/85 text-foreground hover:bg-background focus-visible:ring-ring absolute inset-0 m-auto grid size-10 place-items-center rounded-full shadow-sm focus-visible:ring-2 focus-visible:outline-none"
+                            x-on:click="zoom = { url: {{ Js::from($url) }}, name: {{ Js::from($name) }}, video: false, audio: true }; $dispatch('open-dialog-{{ $zoomDialog }}')"
+                            aria-label="{{ __('lynx-media::admin.audio.play', ['file' => $name]) }}" title="{{ __('lynx-media::admin.audio.play', ['file' => $name]) }}">
+                        <x-lucide-play class="size-5" aria-hidden="true" />
+                    </button>
+                </div>
             @else
                 <div @class(['flex aspect-[4/3] items-center justify-center bg-muted p-3 text-center text-sm font-medium', 'cursor-grab active:cursor-grabbing' => ! $disabled]) @unless ($disabled) wire:sort:handle title="{{ __('lynx-media::admin.drag') }}" @endunless>
                     {{ strtoupper(pathinfo((string) $item['file'], PATHINFO_EXTENSION)) }}
@@ -45,6 +56,9 @@
             <div class="grid gap-1 p-2 text-xs">
                 <span class="truncate font-medium" title="{{ (string) $item['name'] }}">{{ (string) $item['name'] }}</span>
                 <span class="text-muted-foreground">{{ $isImages ? ($item['width'] ?? 0).' × '.($item['height'] ?? 0).' · ' : '' }}{{ \LynxCms\Core\Support\LocalizedNumber::fileSize((int) ($item['bytes'] ?? 0)) }}</span>
+                @if ($isAudio && array_filter((array) ($item['transcript'] ?? [])) === [])
+                    <span class="text-destructive flex items-center gap-1" data-media-no-transcript><x-lucide-file-x class="size-3.5" aria-hidden="true" />{{ __('lynx-media::admin.audio.no_transcript') }}</span>
+                @endif
                 @if ($isVideos && array_filter((array) ($item['captions'] ?? [])) === [])
                     <span class="text-destructive flex items-center gap-1" data-media-no-captions><x-lucide-captions-off class="size-3.5" aria-hidden="true" />{{ __('lynx-media::admin.video.no_captions') }}</span>
                 @endif

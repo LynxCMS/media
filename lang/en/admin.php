@@ -48,6 +48,10 @@ return [
     'shared_files' => 'Shared by every language',
     'uses_shared' => 'No file for this language yet. Visitors see the shared files.',
     'kinds' => [
+        'audio' => [
+            'label' => 'Audio',
+            'description' => 'With a transcript per language.',
+        ],
         'videos' => [
             'label' => 'Videos',
             'description' => 'With a poster and captions per language.',
@@ -118,6 +122,13 @@ return [
         'alt_decorative' => 'Decorative',
         'alt_none' => 'Not an image',
         'alt_unknown' => 'On page',
+    ],
+    'audio' => [
+        'no_transcript' => 'No transcript',
+        'play' => 'Play :file',
+        'transcript' => 'Transcript',
+        'transcript_help' => 'Plain text. A blank line starts a paragraph. Visitors open it below the player.',
+        'transcript_language' => 'Transcript in :language',
     ],
     'video' => [
         'poster' => 'Poster',
