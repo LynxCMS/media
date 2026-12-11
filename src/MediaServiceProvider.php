@@ -43,6 +43,7 @@ use LynxCms\Media\Images\SizeQueue;
 use LynxCms\Media\Insights\UnusedMedia;
 use LynxCms\Media\Library\LibraryFallback;
 use LynxCms\Media\Library\LibraryHooks;
+use LynxCms\Media\View\EmbedComponent;
 use LynxCms\Media\View\ImageComponent;
 use LynxCms\Media\View\VideoComponent;
 
@@ -93,6 +94,7 @@ final class MediaServiceProvider extends ServiceProvider
         $this->loadViewsFrom(self::ROOT.'/resources/views', 'lynx-media');
         Blade::component('lynx-image', ImageComponent::class);
         Blade::component('lynx-video', VideoComponent::class);
+        Blade::component('lynx-embed', EmbedComponent::class);
 
         if (class_exists(AdminServiceProvider::class)) {
             AdminIntegration::register();
