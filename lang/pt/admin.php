@@ -52,7 +52,7 @@ return [
         'details_tab' => 'Detalhes',
         'new_tab' => 'abre num novo separador',
         'main' => 'Biblioteca principal',
-        'title' => 'Multimédia',
+        'title' => 'Biblioteca multimédia',
         'description' => 'Todas as imagens, vídeos e áudios do site, com as páginas que usam cada um.',
         'folders' => 'Pastas',
         'files' => 'Ficheiros',

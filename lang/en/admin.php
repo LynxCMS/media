@@ -52,7 +52,7 @@ return [
         'details_tab' => 'Details',
         'new_tab' => 'opens in a new tab',
         'main' => 'Main library',
-        'title' => 'Media',
+        'title' => 'Media library',
         'description' => 'Every image, video and audio file of the site, with the pages that use each one.',
         'folders' => 'Folders',
         'files' => 'Files',
