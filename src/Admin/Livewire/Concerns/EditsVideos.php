@@ -98,7 +98,7 @@ trait EditsVideos
         try {
             $name = pathinfo(Value::string($this->items[$index]['name'] ?? ''), PATHINFO_FILENAME) ?: 'video';
             $values = Value::map(lynx()->run(StoreMedia::class, ['page' => $this->pageId, 'field' => $this->field, 'base64' => base64_encode((string) $upload->get()), 'filename' => "{$name}-poster.".VideosType::FRAME_EXTENSION])->value);
-            $this->items[$index] = ['poster' => Value::string($values['file'] ?? ''), 'poster_width' => Value::nullableInt($values['width'] ?? null), 'poster_height' => Value::nullableInt($values['height'] ?? null)] + $this->items[$index];
+            $this->items[$index] = ['poster' => Value::string($values['file'] ?? ''), 'poster_frame' => true, 'poster_width' => Value::nullableInt($values['width'] ?? null), 'poster_height' => Value::nullableInt($values['height'] ?? null)] + $this->items[$index];
             $this->dispatch('close-dialog-'.$this->zoomDialog());
         } catch (ValidationException $exception) {
             $this->addError("frameUploads.{$key}", Value::string(collect($exception->errors())->flatten()->first()));
@@ -153,7 +153,8 @@ trait EditsVideos
         $index = $this->posterFor === null ? null : $this->indexOf($this->posterFor);
 
         if ($file !== '' && $index !== null) {
-            $this->items[$index]['poster'] = $file;
+            // A library image: drop a frame's flag and size left from an earlier poster.
+            $this->items[$index] = ['poster' => $file] + array_diff_key($this->items[$index], array_flip(['poster_frame', 'poster_width', 'poster_height']));
             $this->posterFor = null;
         }
     }

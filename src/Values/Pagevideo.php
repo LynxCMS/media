@@ -24,7 +24,7 @@ class Pagevideo extends Pagefile
     {
         $file = Value::string($this->values['poster'] ?? '');
 
-        if (VideosType::isFrame($file)) {
+        if (VideosType::isFrame($this->values)) {
             return new Pageimage($this->key.'-poster', ['file' => $file, 'width' => Value::int($this->values['poster_width'] ?? 0), 'height' => Value::int($this->values['poster_height'] ?? 0), 'private' => $this->isPrivate()]);
         }
 

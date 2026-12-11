@@ -53,26 +53,28 @@ final class VideosType extends MediaFieldType
         return [self::FRAME_EXTENSION];
     }
 
-    /** Whether a poster is a frame stored for a page ("42/name.jpg"); library files are under "library/". */
-    public static function isFrame(string $poster): bool
+    /**
+     * Whether a video's poster is a frame stored for its page, as saving decided. A library image
+     * can also live in a page's folder (a page file another page used, ADR-0166), so the path
+     * alone can't tell.
+     *
+     * @param  array<string, mixed>  $values  the video's stored values
+     */
+    public static function isFrame(array $values): bool
     {
-        return preg_match('#^\d+/#', $poster) === 1;
+        return Value::string($values['poster'] ?? '') !== '' && Value::bool($values['poster_frame'] ?? null);
     }
 
     public function relatedFiles(array $values): array
     {
-        $poster = Value::string($values['poster'] ?? '');
-
-        return [...array_values(Captions::of($values)), ...(self::isFrame($poster) ? [$poster] : [])];
+        return [...array_values(Captions::of($values)), ...(self::isFrame($values) ? [Value::string($values['poster'])] : [])];
     }
 
     protected function mapRelatedFiles(array $values, Closure $map): array
     {
         $captions = Captions::of($values);
-        $poster = Value::string($values['poster'] ?? '');
-
-        if (self::isFrame($poster)) {
-            $values['poster'] = Value::string($map($poster));
+        if (self::isFrame($values)) {
+            $values['poster'] = Value::string($map(Value::string($values['poster'])));
         }
 
         return $captions === [] ? $values : ['captions' => array_map(fn (string $file): string => Value::string($map($file)), $captions)] + $values;
@@ -114,14 +116,15 @@ final class VideosType extends MediaFieldType
         $file = Value::string($values['poster'] ?? '');
 
         if ($file === '') {
-            return ['poster' => null, 'poster_width' => null, 'poster_height' => null];
+            return ['poster' => null, 'poster_frame' => null, 'poster_width' => null, 'poster_height' => null];
         }
 
-        $isFrame = self::isFrame($file);
+        // Any image the library holds is a library poster; anything else must be a frame of this page.
+        $isFrame = ! $this->isLibraryImage($file);
         $facts = app(StoredFileCheck::class)->facts($file, $isFrame && self::isPrivate($settings), true, self::POSTER_EXTENSIONS);
 
         // No facts: nothing is checked, as for the site's code and superusers (StoredFileCheck).
-        if ($facts !== [] && (is_string($facts) || ! ($isFrame ? $this->isPageFile($file) : $this->isLibraryImage($file)))) {
+        if ($facts !== [] && (is_string($facts) || ($isFrame && ! $this->isPageFile($file)))) {
             $errors[$key] = Value::string(__('lynx-media::validation.poster'));
         }
 
@@ -129,6 +132,7 @@ final class VideosType extends MediaFieldType
 
         return [
             'poster' => $file,
+            'poster_frame' => $isFrame ?: null,
             'poster_width' => $isFrame ? Value::nullableInt($size['width'] ?? null) : null,
             'poster_height' => $isFrame ? Value::nullableInt($size['height'] ?? null) : null,
         ];

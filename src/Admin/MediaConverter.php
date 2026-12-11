@@ -53,7 +53,8 @@ final readonly class MediaConverter implements FormConverter, PreparesDisplay
             ] + ($this->isVideos($field) ? [
                 // A video's poster and its captions per language (ADR-0167), "" where none.
                 'poster' => Value::string($values['poster'] ?? ''),
-                // A frame poster's size (ADR-0167); null for a library image, whose row keeps it.
+                // A frame poster's flag and size (ADR-0167); null for a library image, whose row keeps its size.
+                'poster_frame' => Value::bool($values['poster_frame'] ?? null) ?: null,
                 'poster_width' => Value::nullableInt($values['poster_width'] ?? null),
                 'poster_height' => Value::nullableInt($values['poster_height'] ?? null),
                 'captions' => $perLanguage($values['captions'] ?? []),
@@ -93,6 +94,7 @@ final readonly class MediaConverter implements FormConverter, PreparesDisplay
             ] + ($this->isVideos($field) ? [
                 // Always sent, null when cleared, as texts are: pages.save merges items into the stored ones.
                 'poster' => Value::string($item['poster'] ?? '') === '' ? null : Value::string($item['poster']),
+                'poster_frame' => Value::bool($item['poster_frame'] ?? null) ?: null,
                 'poster_width' => Value::nullableInt($item['poster_width'] ?? null),
                 'poster_height' => Value::nullableInt($item['poster_height'] ?? null),
                 'captions' => $texts($item['captions'] ?? []) ?? [],

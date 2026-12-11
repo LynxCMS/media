@@ -116,7 +116,7 @@ final readonly class MediaValueScanner
 
         // A video's library poster is a use of that image (ADR-0167). A frame poster belongs to its
         // video alone, as captions do: pruning and serving read it from the page's value.
-        if ($poster !== '' && ! VideosType::isFrame($poster)) {
+        if ($poster !== '' && ! VideosType::isFrame($values)) {
             $uses[] = new MediaUse($context->pageId, $poster, (int) $context->field->id, $key, $languageId, false, []);
         }
     }
