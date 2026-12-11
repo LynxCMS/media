@@ -7,19 +7,11 @@
         </div>
     @else
         <div class="grid gap-3" data-media-texts>
-            @foreach ($languages as $language)
-                @php($suffix = count($languages) > 1 ? ' ('.$language['label'].')' : '')
-                @if ($file->isImage())
-                    <label class="grid gap-1 text-sm">
-                        <span class="font-medium">{{ __('lynx-media::admin.alt') }}{{ $suffix }}</span>
-                        <input type="text" class="blat-input" wire:model="alt.{{ $language['code'] }}" maxlength="1000" @disabled(! $canManage)>
-                    </label>
-                @endif
-                <label class="grid gap-1 text-sm">
-                    <span class="font-medium">{{ __('lynx-media::admin.description') }}{{ $suffix }}</span>
-                    <textarea class="blat-textarea" rows="2" wire:model="description.{{ $language['code'] }}" maxlength="1000" @disabled(! $canManage)></textarea>
-                </label>
-            @endforeach
+            @if (count($languages) > 1)
+                @include('lynx-media::livewire.library.details-texts-tabs')
+            @else
+                @include('lynx-media::livewire.library.details-texts', ['language' => $languages[0]])
+            @endif
             @if ($file->isImage())
                 <label class="flex items-start gap-2 text-sm">
                     <x-lynx-admin::ui.switch wire:model="isDecorative" :disabled="! $canManage" />

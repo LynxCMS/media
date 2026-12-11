@@ -14,7 +14,7 @@ return [
     'move_later' => 'Mover :file después',
     'drag_hint' => 'Arrastra para reordenar, o usa las flechas.',
     'focus' => 'Punto de enfoque',
-    'focus_help' => 'Haz clic en lo que los recortes deben mantener a la vista.',
+    'focus_help' => 'Haz clic en la parte más importante de la imagen.',
     'focus_library' => 'Usa el punto de enfoque de la biblioteca. Haz clic en la imagen para fijar el de esta página.',
     'text_library' => 'Mientras esté vacío, la página usa el texto de la biblioteca que se muestra aquí.',
     'focus_use_library' => 'Usar el punto de enfoque de la biblioteca',
@@ -48,6 +48,9 @@ return [
     'shared_files' => 'Compartidos por todos los idiomas',
     'uses_shared' => 'Aún no hay archivo para este idioma. Los visitantes ven los compartidos.',
     'library' => [
+        'alt_blank' => 'Texto alternativo vacío',
+        'details_tab' => 'Detalles',
+        'new_tab' => 'se abre en una pestaña nueva',
         'main' => 'Biblioteca principal',
         'title' => 'Medios',
         'description' => 'Todas las imágenes, vídeos y audios del sitio, con las páginas que usan cada uno.',

@@ -14,7 +14,7 @@ return [
     'move_later' => 'Move :file later',
     'drag_hint' => 'Drag to reorder, or use the arrows.',
     'focus' => 'Focus point',
-    'focus_help' => 'Click what crops must keep in view.',
+    'focus_help' => 'Click the most important part of the image.',
     'focus_library' => "Uses the library's focus point. Click the image to set this page's own.",
     'text_library' => "While empty, the page uses the library's text shown here.",
     'focus_use_library' => "Use the library's focus point",
@@ -48,6 +48,9 @@ return [
     'shared_files' => 'Shared by every language',
     'uses_shared' => 'No file for this language yet. Visitors see the shared files.',
     'library' => [
+        'alt_blank' => 'Alt text is blank',
+        'details_tab' => 'Details',
+        'new_tab' => 'opens in a new tab',
         'main' => 'Main library',
         'title' => 'Media',
         'description' => 'Every image, video and audio file of the site, with the pages that use each one.',

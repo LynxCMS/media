@@ -1,6 +1,6 @@
 {{-- Delete: a plain confirmation for an unused file; for a used one, the typed word first (ADR-0163). --}}
 @php($isUsed = $usedIn['pages'] !== [] || $usedIn['hidden'] > 0)
-<section class="grid gap-2 border-t pt-4" aria-label="{{ __('lynx-media::admin.library.delete') }}" data-media-delete>
+<section class="grid gap-2 border-t pt-5" aria-label="{{ __('lynx-media::admin.library.delete') }}" data-media-delete>
     @if ($isUsed)
         <p class="text-muted-foreground text-sm">{{ __('lynx-media::admin.library.delete_used_help', ['word' => \LynxCms\Media\Admin\Livewire\MediaDetails::CONFIRM_WORD]) }}</p>
         <div class="flex flex-wrap items-center gap-2" x-data="{ typed: '' }">
